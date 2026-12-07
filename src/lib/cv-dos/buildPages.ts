@@ -4,13 +4,14 @@ import {
   loadDosCvData,
   timelineEntries,
 } from './content';
+import { DOS_COLS, DOS_LW, DOS_ROWS } from './dimensions';
 import { Grid, joinV } from './grid';
 import { DosProject } from './parseExperience';
 import { sanitizeDosText, tokens, wrap } from './text';
 
-export const COLS = 107;
-export const ROWS = 75;
-export const LW = 42;
+export const COLS = DOS_COLS;
+export const ROWS = DOS_ROWS;
+export const LW = DOS_LW;
 const PANEL_TOP = 1;
 const PANEL_HEIGHT = ROWS - 3 - PANEL_TOP;
 const CONTENT_LIMIT = ROWS - 3;
@@ -455,13 +456,13 @@ function buildPage1(data: DosCvData): string {
     rightW,
   );
   right.put(
-    (' Role'.padEnd(26) + 'Company'.padEnd(16) + 'Dates').slice(0, right.w),
+    (' Role'.padEnd(22) + 'Company'.padEnd(14) + 'Dates').slice(0, right.w),
     'g',
   );
   data.jobs.forEach((job, index) => {
     const line = (
-      ` ${job.title}`.padEnd(26) +
-      job.company.padEnd(16) +
+      ` ${job.title}`.padEnd(22) +
+      job.company.padEnd(14) +
       job.dates
     ).slice(0, right.w);
     g.put(right.x, right.y, line, index === 0 ? 'sel' : 'n', line.length);

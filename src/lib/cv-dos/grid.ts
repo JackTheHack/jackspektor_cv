@@ -147,7 +147,12 @@ export class Grid {
     } else {
       [l, r, m] = ['├', '┤', '─'];
     }
-    this.put(x, y, (left ?? l) + m.repeat(w - 2) + (right ?? r), cls, w);
+    const clipX = Math.max(0, x);
+    const clipW = Math.min(w, this.cols - clipX);
+    if (clipW < 2) {
+      return;
+    }
+    this.put(clipX, y, (left ?? l) + m.repeat(clipW - 2) + (right ?? r), cls, clipW);
   }
 
   html(): string {
@@ -176,6 +181,16 @@ export class Grid {
       if (buf) {
         segs.push([cur ?? 'n', buf]);
       }
+
+      let charCount = 0;
+      for (const [, t] of segs) {
+        charCount += t.length;
+      }
+      if (charCount < this.cols && segs.length > 0) {
+        const last = segs[segs.length - 1];
+        last[1] = last[1] + ' '.repeat(this.cols - charCount);
+      }
+
       out.push(
         '<div class="r">' +
           segs
