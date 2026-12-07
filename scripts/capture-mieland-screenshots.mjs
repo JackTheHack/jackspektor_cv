@@ -8,54 +8,61 @@ import { fileURLToPath } from 'url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUT_DIR = path.join(__dirname, '../public/images/case-studies/mieland');
 
-const VIEWPORT = { width: 1440, height: 900 };
-const CLIP = { width: 1440, height: 960 }; // 3:2 aspect for gallery
+const VIEWPORT_DEFAULT = { width: 1440, height: 900 };
+const CLIP_DEFAULT = { width: 1440, height: 960 };
 
 const PAGES = [
   {
     id: 'home',
     url: 'https://www.mielandmanuka.com/',
-    scrollY: 0,
+    expectPath: /^\/$/,
   },
   {
     id: 'shop',
     url: 'https://www.mielandmanuka.com/shop',
-    scrollY: 0,
+    expectPath: /\/shop/,
   },
   {
     id: 'product-mgo515',
     url: 'https://www.mielandmanuka.com/product/mgo515-manuka-honey',
-    scrollY: 0,
+    fallbackUrls: [
+      'https://www.mielandmanuka.com/product/mgo300-manuka-honey',
+    ],
+    kind: 'product',
+    viewport: { width: 1440, height: 1300 },
+    clip: { width: 1440, height: 1300 },
+    expectPath: /\/product\//,
   },
   {
     id: 'honey-guide',
     url: 'https://www.mielandmanuka.com/honey-guide',
-    scrollY: 0,
+    expectPath: /\/honey-guide\/?$/,
   },
   {
     id: 'honey-guide-article',
     url: 'https://www.mielandmanuka.com/honey-guide/what-is-manuka-honey-and-why-is-it-special',
-    scrollY: 0,
+    expectPath: /\/honey-guide\//,
   },
   {
     id: 'contact',
     url: 'https://www.mielandmanuka.com/contact',
-    scrollY: 0,
+    expectPath: /\/contact/,
   },
   {
     id: 'quiz',
     url: 'https://www.mielandmanuka.com/quiz',
-    scrollY: 0,
+    expectPath: /\/quiz/,
   },
   {
     id: 'trace',
     url: 'https://www.mielandmanuka.com/trace',
-    scrollY: 0,
+    expectPath: /\/trace/,
+    clip: { width: 1440, height: 880 },
   },
   {
     id: 'our-story',
     url: 'https://www.mielandmanuka.com/our-story',
-    scrollY: 0,
+    expectPath: /\/our-story/,
   },
 ];
 
@@ -79,9 +86,9 @@ async function dismissOverlays(page) {
   for (const selector of attempts) {
     try {
       const loc = page.locator(selector).first();
-      if (await loc.isVisible({ timeout: 500 })) {
+      if (await loc.isVisible({ timeout: 300 })) {
         await loc.click({ timeout: 2000 });
-        await page.waitForTimeout(400);
+        await page.waitForTimeout(300);
       }
     } catch {
       /* ignore */
@@ -93,11 +100,11 @@ async function dismissOverlays(page) {
 
 async function waitForPageReady(page) {
   await page.waitForLoadState('load', { timeout: 45000 }).catch(() => {});
-  await page.waitForTimeout(2500);
+  await page.waitForTimeout(2000);
   await page
     .evaluate(async () => {
       const timeout = (ms) => new Promise((r) => setTimeout(r, ms));
-      const imgs = Array.from(document.images).slice(0, 30);
+      const imgs = Array.from(document.images).slice(0, 40);
       await Promise.race([
         Promise.all(
           imgs.map((img) => {
@@ -108,61 +115,207 @@ async function waitForPageReady(page) {
             });
           }),
         ),
-        timeout(5000),
+        timeout(6000),
       ]);
     })
     .catch(() => {});
 }
 
-async function capturePage(browser, { id, url, scrollY }) {
-  const context = await browser.newContext({
-    viewport: VIEWPORT,
-    deviceScaleFactor: 1,
-    locale: 'en-US',
+async function resetScrollToTop(page) {
+  await page.evaluate(() => {
+    window.scrollTo(0, 0);
+    document.documentElement.scrollTop = 0;
+    document.body.scrollTop = 0;
   });
-  const page = await context.newPage();
+  await page.waitForTimeout(400);
+  await page.evaluate(() => window.scrollTo(0, 0));
+}
 
-  try {
-    const response = await page.goto(url, {
-      waitUntil: 'domcontentloaded',
-      timeout: 60000,
+async function hidePromotionalChrome(page) {
+  await page.evaluate(() => {
+    const hide = (node) => {
+      if (node instanceof HTMLElement) {
+        node.style.setProperty('display', 'none', 'important');
+      }
+    };
+
+    document.querySelectorAll('form, div, section').forEach((node) => {
+      const text = (node.innerText || '').toLowerCase();
+      if (
+        text.includes('newsletter') ||
+        (text.includes('sign up') && text.includes('15%')) ||
+        (text.includes('save 15%') && text.includes('order'))
+      ) {
+        const rect = node.getBoundingClientRect();
+        if (rect.height > 0 && rect.height < 220 && rect.width > 200) {
+          hide(node);
+        }
+      }
     });
-    if (!response || !response.ok()) {
-      console.warn(`WARN ${id}: HTTP ${response?.status() ?? 'no response'} for ${url}`);
-    }
-    await waitForPageReady(page);
-    await dismissOverlays(page);
-    await page.waitForTimeout(500);
-    await dismissOverlays(page);
 
-    if (scrollY) {
-      await page.evaluate((y) => window.scrollTo(0, y), scrollY);
-      await page.waitForTimeout(800);
-    }
-
-    const pngPath = path.join(OUT_DIR, `${id}.png`);
-    await page.screenshot({
-      path: pngPath,
-      clip: { x: 0, y: 0, ...CLIP },
-      animations: 'disabled',
+    document.querySelectorAll('a, button, span, div').forEach((el) => {
+      const t = (el.textContent || '').trim();
+      if (/^get 15% off$/i.test(t)) {
+        let node = el;
+        for (let i = 0; i < 6 && node; i++) {
+          const rect = node.getBoundingClientRect();
+          if (rect.width < 160 && rect.height < 160) {
+            hide(node);
+            break;
+          }
+          node = node.parentElement;
+        }
+      }
     });
+  });
+}
 
-    const webpPath = path.join(OUT_DIR, `${id}.webp`);
-    await sharp(pngPath)
-      .resize(1200, 800, { fit: 'cover', position: 'top' })
-      .webp({ quality: 82 })
-      .toFile(webpPath);
+async function validateProductPage(page) {
+  const url = page.url();
+  if (!/\/product\//.test(url)) return false;
+  const h1 = (await page.locator('h1').first().textContent()) || '';
+  if (!/manuka|mgo/i.test(h1)) return false;
+  const cartVisible = await page
+    .getByRole('button', { name: /add to cart/i })
+    .first()
+    .isVisible()
+    .catch(() => false);
+  return cartVisible;
+}
 
-    fs.unlinkSync(pngPath);
-    const stat = fs.statSync(webpPath);
-    console.log(`OK ${id} -> ${webpPath} (${Math.round(stat.size / 1024)} KiB)`);
-    return { id, ok: true };
-  } catch (err) {
-    console.error(`FAIL ${id}: ${err.message}`);
-    return { id, ok: false, error: err.message };
-  } finally {
-    await context.close();
+async function validatePageTop(page, pageDef) {
+  await resetScrollToTop(page);
+  const { pathname } = new URL(page.url());
+  if (pageDef.expectPath && !pageDef.expectPath.test(pathname)) {
+    return { ok: false, reason: `unexpected path ${pathname}` };
   }
+
+  if (pageDef.kind === 'product') {
+    const valid = await validateProductPage(page);
+    if (!valid) return { ok: false, reason: 'product PDP not ready' };
+    const scrollY = await page.evaluate(() => window.scrollY);
+    if (scrollY > 5) return { ok: false, reason: `scrolled to ${scrollY}` };
+    const faqAboveFold = await page
+      .locator('text=/^Frequently Asked Questions$/i')
+      .first()
+      .isVisible()
+      .catch(() => false);
+    const h1Visible = await page.locator('h1').first().isVisible();
+    if (faqAboveFold && !h1Visible) {
+      return { ok: false, reason: 'FAQ visible instead of product h1' };
+    }
+  }
+
+  if (pageDef.id === 'quiz') {
+    const hero = await page
+      .locator('text=/Find Your Perfect Manuka Match/i')
+      .first()
+      .isVisible()
+      .catch(() => false);
+    if (!hero) return { ok: false, reason: 'quiz hero missing' };
+  }
+
+  if (pageDef.id === 'trace') {
+    const batch = await page
+      .locator('text=/batch search|lot \\/ batch/i')
+      .first()
+      .isVisible()
+      .catch(() => false);
+    if (!batch) return { ok: false, reason: 'trace search UI missing' };
+  }
+
+  return { ok: true };
+}
+
+async function loadPage(page, url, pageDef) {
+  const response = await page.goto(url, {
+    waitUntil: 'load',
+    timeout: 60000,
+  });
+  await waitForPageReady(page);
+  await dismissOverlays(page);
+  await resetScrollToTop(page);
+  await hidePromotionalChrome(page);
+  await dismissOverlays(page);
+  await resetScrollToTop(page);
+  await page.waitForTimeout(500);
+
+  if (pageDef.kind === 'product') {
+    await page
+      .waitForSelector('h1', { timeout: 30000 })
+      .catch(() => undefined);
+    await page
+      .getByRole('button', { name: /add to cart/i })
+      .first()
+      .waitFor({ state: 'visible', timeout: 30000 })
+      .catch(() => undefined);
+    await resetScrollToTop(page);
+  }
+
+  return response;
+}
+
+async function capturePage(browser, pageDef) {
+  const urls = [pageDef.url, ...(pageDef.fallbackUrls || [])];
+  let lastError = null;
+
+  for (const url of urls) {
+    const viewport = pageDef.viewport || VIEWPORT_DEFAULT;
+    const context = await browser.newContext({
+      viewport,
+      deviceScaleFactor: 1,
+      locale: 'en-US',
+    });
+    const page = await context.newPage();
+
+    try {
+      const response = await loadPage(page, url, pageDef);
+      if (!response || !response.ok()) {
+        console.warn(
+          `WARN ${pageDef.id}: HTTP ${response?.status() ?? 'no response'} for ${url}`,
+        );
+      }
+
+      const validation = await validatePageTop(page, pageDef);
+      if (!validation.ok) {
+        lastError = validation.reason;
+        console.warn(`WARN ${pageDef.id} @ ${url}: ${validation.reason}`);
+        continue;
+      }
+
+      const clip = { x: 0, y: 0, ...(pageDef.clip || CLIP_DEFAULT) };
+      const pngPath = path.join(OUT_DIR, `${pageDef.id}.png`);
+      await page.screenshot({
+        path: pngPath,
+        clip,
+        animations: 'disabled',
+      });
+
+      const webpPath = path.join(OUT_DIR, `${pageDef.id}.webp`);
+      const resize =
+        pageDef.kind === 'product'
+          ? { fit: 'inside', background: '#ffffff' }
+          : { fit: 'cover', position: 'top' };
+      await sharp(pngPath)
+        .resize(1200, 800, resize)
+        .webp({ quality: 82 })
+        .toFile(webpPath);
+
+      fs.unlinkSync(pngPath);
+      const stat = fs.statSync(webpPath);
+      console.log(
+        `OK ${pageDef.id} (${url}) -> ${webpPath} (${Math.round(stat.size / 1024)} KiB)`,
+      );
+      return { id: pageDef.id, ok: true, url };
+    } catch (err) {
+      lastError = err.message;
+      console.error(`FAIL ${pageDef.id} @ ${url}: ${err.message}`);
+    } finally {
+      await context.close();
+    }
+  }
+
+  return { id: pageDef.id, ok: false, error: lastError };
 }
 
 async function main() {
