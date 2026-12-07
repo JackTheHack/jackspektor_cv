@@ -12,7 +12,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '26'
+          node-version: '26.x'
       - uses: oven-sh/setup-bun@v2
 
       - name: Install
@@ -21,3 +21,5 @@ jobs:
         run: bun run build:content
       - name: Unit tests
         run: bun test
+      - name: Next.js production build (Node 26)
+        run: npm run build
