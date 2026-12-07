@@ -4,10 +4,10 @@ caseStudy: caseStudies/05-alphabet-kingdom
 slug: flutter
 ---
 
-As a mobile developer building with Flutter and Dart, I ship polished cross-platform apps that feel at home on phones and tablets while sharing one codebase. I focus on kid-friendly educational products where voice, motion, and feedback matter as much as layout — spelling drills, story maps, and reward loops that keep young learners engaged without getting in their way.\
+I build cross-platform Flutter apps for phones and tablets—one codebase, native-feeling performance, and layouts that work whether a child is on a phone in the back seat or a tablet on the kitchen table.\
 \
-I structure Flutter apps with clear separation between UI, providers, and services: state with Provider and ChangeNotifier, navigation with custom route generation, and persistence through shared_preferences and on-device file storage. For Alphabet Kingdom I combined bundled assets with remotely hosted quiz packs (HTTP manifests, retryable downloads, local caching via path_provider) so content can grow without bloating the store build.\
+Much of my Flutter work is educational and playful: bright worlds, gentle narration, satisfying sound effects, and moments of celebration when a young learner gets it right. I care about the full experience—how it looks, how it sounds, and how reassuring it feels for parents and teachers.\
 \
-Audio and accessibility are first-class: prerecorded voice clips with a custom clip engine, flutter_tts fallbacks, audioplayers for music and effects, and careful warm-up so taps feel instant on real devices. Visual delight comes from Lottie animations, confetti celebrations, and Material 3 theming tuned for readability on small screens.\
+I design for real family use: content that still works when the connection drops, progress that saves safely on the device, and interactions that stay smooth on everyday hardware. When analytics are appropriate, I use privacy-respecting approaches that help improve the product without turning the app into a data harvester.\
 \
-I integrate platform concerns thoughtfully — Microsoft Clarity session replay on mobile where it helps improve UX, orientation locks for game flows, and GitHub Actions pipelines that build signed Android App Bundles and upload to Google Play Console. I keep release configuration explicit in pubspec and CI so versioning and store tracks stay predictable as the product evolves.
+From first playable builds through polished releases on Google Play, I handle the journey end to end—iteration, store submissions, and steady updates so the app on a parent’s phone is the same thoughtful experience we aimed for on day one.

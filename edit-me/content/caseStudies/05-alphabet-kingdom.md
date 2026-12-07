@@ -2,7 +2,7 @@
 title: Alphabet Kingdom — early literacy game
 organization: Yevgen Spektor
 url: https://play.google.com/store/apps/details?id=com.jackspektor.readingkingdom
-keywords: Flutter, Dart, Provider, Lottie, flutter_tts, audioplayers, Microsoft Clarity, GitHub Actions, Google Play
+keywords: Flutter, educational games, early literacy, Google Play, New Zealand
 slug: alphabet-kingdom
 galleryLayout: landscape
 images:
@@ -16,14 +16,14 @@ imageAlts:
   - Spelling round showing the word panda above three illustrated answer choices on the map background
   - Castle building screen with the Princess House purchase dialog, coin and gem costs, and kingdom picker
 imageCaptions:
-  - Main menu — branded entry with quick paths into play and the upgrade shop
-  - Story adventures — explore the map and unlock themed word packs for gems and coins
-  - Word matching — read the target word and choose the correct picture to earn rewards
-  - Build the kingdom — spend coins and gems on castle upgrades such as the Princess House
+  - A welcoming home screen — jump into play or visit the shop to grow the kingdom
+  - Story map adventures — follow themed paths and unlock new word journeys
+  - Picture matching — read the word, pick the right image, and celebrate the win
+  - Kingdom building — turn spelling rewards into new places, like the Princess House
 ---
 
-Alphabet Kingdom is an early-reading game for children aged 4–8, built in New Zealand and published on Google Play (package `com.jackspektor.readingkingdom`) under developer name Yevgen Spektor. Kids learn to spell through themed word packs, earn coins and gems, and decorate a castle while exploring story-driven adventures on a colorful world map.\
+Alphabet Kingdom is an early-reading game for children aged 4–8, created in New Zealand by Yevgen Spektor and available on Google Play. Kids explore a colourful map, play short spelling rounds with friendly narration, and earn coins and gems they can spend to grow their kingdom.\
 \
-The app is written in Flutter (Dart 3.8+) with Provider for game and user state, audioplayers and Lottie for sound and motion, and a layered voice stack: prerecorded English clips (bundled manifest plus custom `voice_shared` tooling) with `flutter_tts` when a clip is missing. Quiz content ships in the APK and can be extended from a remote manifest — `http`, retry logic, and `path_provider` cache question images on device for offline play once packs are downloaded. Settings and progress persist locally via `shared_preferences`.\
+The experience is built to feel calm and encouraging: illustrated word packs, story-style adventures, a castle upgrade shop, and bonus spaces such as the princess room and wizard room for extra play. Voice guidance and music help early readers who are not ready to read every instruction on their own.\
 \
-Beyond core spelling loops, the codebase includes story mode, a castle upgrade shop, and mini-game areas such as the princess room and wizard room with bespoke widgets and state services. Microsoft Clarity (`clarity_flutter`) wraps the app on Android and iOS for session insights, with sensitive UI masked where needed. Release builds are automated through GitHub Actions (`flutter-android-play.yml`): Flutter stable, signed App Bundles, and upload to Play Console tracks using the same keystore material as the project’s earlier Expo pipeline. The store listing highlights kid-safe, ad-free play aligned with the public privacy policy at alphabetkingdom.netlify.app.
+Families can download word packs when online and keep playing familiar content offline once it is on the device. The game is ad-free and designed for kid-safe, independent play, with a public privacy policy that explains how little data is collected.
