@@ -1,0 +1,109 @@
+body:has(.cv-dos-wrapper) > header,
+body:has(.cv-dos-wrapper) > footer {
+  display: none;
+}
+
+body:has(.cv-dos-wrapper) {
+  background: #000;
+}
+
+.cv-dos-wrapper {
+  background: #888;
+  min-height: 100vh;
+  padding: 12px 0 80px;
+}
+
+.cv-dos-print-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: rgba(0, 0, 0, 0.85);
+  border-top: 1px solid #333;
+}
+
+.cv-dos-print-bar button,
+.cv-dos-print-bar a {
+  font-family: var(--font-jetbrains-mono), ui-monospace, monospace;
+  font-size: 14px;
+  padding: 8px 16px;
+  border: 2px solid #55ffff;
+  background: #0000aa;
+  color: #ffff55;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.cv-dos-print-bar button:hover,
+.cv-dos-print-bar a:hover {
+  background: #00aaaa;
+  color: #000;
+}
+
+@page {
+  size: A4;
+  margin: 0;
+}
+
+@media print {
+  body:has(.cv-dos-wrapper) {
+    background: #000 !important;
+  }
+
+  .cv-dos-print-bar {
+    display: none !important;
+  }
+
+  .cv-dos-wrapper {
+    padding: 0;
+    background: #000;
+  }
+
+  .cv-dos-page {
+    margin: 0 !important;
+    page-break-after: always;
+    break-after: page;
+  }
+
+  .cv-dos-page:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+}
+
+.cv-dos-page {
+  width: 210mm;
+  height: 297mm;
+  background: #0000aa;
+  position: relative;
+  overflow: hidden;
+  margin: 0 auto 10px;
+  padding: 2.5mm;
+  display: flex;
+  flex-direction: column;
+}
+
+.cv-dos-page .term {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  font-family: var(--font-jetbrains-mono), 'JetBrains Mono', monospace;
+  font-size: 9pt;
+  line-height: 1.22;
+  white-space: pre;
+  font-variant-ligatures: none;
+  font-feature-settings:
+    'liga' 0,
+    'calt' 0;
+}
+
+.cv-dos-page .r {
+  height: 1.22em;
+  white-space: pre;
+  overflow: hidden;
+}

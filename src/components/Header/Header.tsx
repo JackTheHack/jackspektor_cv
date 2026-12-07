@@ -13,6 +13,7 @@ import {
 import React, { useState, useRef, useContext } from 'react';
 import { fullName } from '../../helpers/utils';
 import { Heading } from '../Heading/Heading';
+import ButtonLink from '../Button/ButtonLink';
 import PDFDownloadButton from '../PDF/PDFDownloadButton';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
@@ -254,7 +255,12 @@ export const Header: React.FC<HeaderProps> = ({ secret }) => {
               </Heading>
             </div>
           </div>
-          <PDFDownloadButton secret={secret} />
+          <div className="flex flex-wrap items-center gap-2">
+            <PDFDownloadButton secret={secret} />
+            <ButtonLink href="/cv/dos" size="sm" className="border-neutral-8">
+              DOS CV
+            </ButtonLink>
+          </div>
           <DarkModeToggle />
         </div>
         <TopMenu />
