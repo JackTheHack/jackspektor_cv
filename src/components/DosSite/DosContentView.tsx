@@ -1,12 +1,10 @@
 'use client';
 
-import type { RefObject } from 'react';
 import type { DosBlock, DosSpan, DosViewContent } from 'src/lib/dos-site/types';
 
 type DosContentViewProps = {
   content: DosViewContent | null;
   onOpenImage: (src: string, alt: string) => void;
-  scrollRef?: RefObject<HTMLDivElement>;
 };
 
 function spanClass(tone: DosSpan['tone']): string {
@@ -105,22 +103,17 @@ function renderBlock(
 export default function DosContentView({
   content,
   onOpenImage,
-  scrollRef,
 }: DosContentViewProps) {
   if (!content) {
     return (
-      <div className="dos-content-empty dos-tone-g" ref={scrollRef}>
+      <div className="dos-content-empty dos-tone-g">
         Select a file and press Enter — F1 Help
       </div>
     );
   }
 
   return (
-    <article
-      className="dos-content-view"
-      ref={scrollRef}
-      aria-label={content.title}
-    >
+    <article className="dos-content-view" aria-label={content.title}>
       <header className="dos-content-header">
         <div className="dos-tone-y">{content.pathLabel}</div>
       </header>

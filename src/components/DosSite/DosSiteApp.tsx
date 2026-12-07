@@ -54,7 +54,7 @@ export default function DosSiteApp({ payload }: DosSiteAppProps) {
   const [cmdHistory, setCmdHistory] = useState<string[]>([]);
   const [cmdFocused, setCmdFocused] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
-  const contentRef = useRef<HTMLDivElement>(null);
+  const viewerWrapRef = useRef<HTMLDivElement>(null);
   const cmdRef = useRef<HTMLInputElement>(null);
 
   const listEntries = useMemo(
@@ -205,7 +205,7 @@ export default function DosSiteApp({ payload }: DosSiteAppProps) {
           e.preventDefault();
           setActivePanel((p) => (p === 'left' ? 'right' : 'left'));
           if (activePanel === 'left') {
-            contentRef.current?.focus();
+            viewerWrapRef.current?.focus();
           } else {
             listRef.current?.focus();
           }
@@ -262,6 +262,10 @@ export default function DosSiteApp({ payload }: DosSiteAppProps) {
     const el = listRef.current?.querySelector('[data-selected="true"]');
     el?.scrollIntoView({ block: 'nearest' });
   }, [selectedIndex, cwdSegments]);
+
+  useEffect(() => {
+    viewerWrapRef.current?.scrollTo({ top: 0, left: 0 });
+  }, [viewContentId]);
 
   const menuItems = [
     'File',
@@ -354,49 +358,55 @@ export default function DosSiteApp({ payload }: DosSiteAppProps) {
           className={`dos-panel dos-panel-left ${showList ? '' : 'dos-panel-hidden-mobile'}`}
           aria-label="File list"
         >
-          <DosPanelHeader
-            title={` ${cwdLabel} `}
-            active={activePanel === 'left'}
-          />
-          <div
-            className="dos-file-list"
-            ref={listRef}
-            tabIndex={0}
-            role="listbox"
-            aria-activedescendant={
-              selectedEntry ? `dos-entry-${selectedIndex}` : undefined
-            }
-          >
-            <div className="dos-list-header dos-tone-g" aria-hidden="true">
-              <span>Name</span>
-              <span>Size</span>
-              <span>Date</span>
-            </div>
-            {listEntries.map((entry, index) => (
-              <button
-                key={entry.id}
-                id={`dos-entry-${index}`}
-                type="button"
-                role="option"
-                aria-selected={index === selectedIndex}
-                data-selected={index === selectedIndex ? 'true' : undefined}
-                className={`dos-list-row ${index === selectedIndex ? 'dos-row-sel' : ''}`}
-                onClick={() => {
-                  setSelectedIndex(index);
-                  openEntry(entry);
-                }}
-                onDoubleClick={() => openEntry(entry)}
+          <div className="dos-panel-outer">
+            <DosPanelHeader
+              title={` ${cwdLabel} `}
+              active={activePanel === 'left'}
+            />
+            <div className="dos-panel-body">
+              <div
+                className="dos-file-list"
+                ref={listRef}
+                tabIndex={0}
+                role="listbox"
+                aria-activedescendant={
+                  selectedEntry ? `dos-entry-${selectedIndex}` : undefined
+                }
               >
-                <span className="dos-col-name">
-                  {entry.kind === 'dir' ? `<${entry.name}>` : entry.displayName}
-                </span>
-                <span className="dos-col-size">{entry.sizeLabel}</span>
-                <span className="dos-col-date">{entry.dateLabel}</span>
-              </button>
-            ))}
-            {listEntries.length === 0 ? (
-              <div className="dos-list-empty dos-tone-g">No files</div>
-            ) : null}
+                <div className="dos-list-header dos-tone-g" aria-hidden="true">
+                  <span>Name</span>
+                  <span>Size</span>
+                  <span>Date</span>
+                </div>
+                {listEntries.map((entry, index) => (
+                  <button
+                    key={entry.id}
+                    id={`dos-entry-${index}`}
+                    type="button"
+                    role="option"
+                    aria-selected={index === selectedIndex}
+                    data-selected={index === selectedIndex ? 'true' : undefined}
+                    className={`dos-list-row ${index === selectedIndex ? 'dos-row-sel' : ''}`}
+                    onClick={() => {
+                      setSelectedIndex(index);
+                      openEntry(entry);
+                    }}
+                    onDoubleClick={() => openEntry(entry)}
+                  >
+                    <span className="dos-col-name">
+                      {entry.kind === 'dir'
+                        ? `<${entry.name}>`
+                        : entry.displayName}
+                    </span>
+                    <span className="dos-col-size">{entry.sizeLabel}</span>
+                    <span className="dos-col-date">{entry.dateLabel}</span>
+                  </button>
+                ))}
+                {listEntries.length === 0 ? (
+                  <div className="dos-list-empty dos-tone-g">No files</div>
+                ) : null}
+              </div>
+            </div>
           </div>
         </section>
 
@@ -404,24 +414,27 @@ export default function DosSiteApp({ payload }: DosSiteAppProps) {
           className={`dos-panel dos-panel-right ${showContent ? '' : 'dos-panel-hidden-mobile'}`}
           aria-label="File viewer"
         >
-          <DosPanelHeader title=" View " active={activePanel === 'right'} />
-          <div className="dos-viewer-wrap" tabIndex={0}>
-            <DosContentView
-              content={viewContent}
-              scrollRef={contentRef}
-              onOpenImage={(src, alt) => setImagePreview({ src, alt })}
-            />
+          <div className="dos-panel-outer">
+            <DosPanelHeader title=" View " active={activePanel === 'right'} />
+            <div className="dos-panel-body">
+              <div className="dos-viewer-wrap" tabIndex={0} ref={viewerWrapRef}>
+                <DosContentView
+                  content={viewContent}
+                  onOpenImage={(src, alt) => setImagePreview({ src, alt })}
+                />
+              </div>
+              <button
+                type="button"
+                className="dos-mobile-back dos-tone-fn"
+                onClick={() => {
+                  setMobileView('list');
+                  setActivePanel('left');
+                }}
+              >
+                Esc Back
+              </button>
+            </div>
           </div>
-          <button
-            type="button"
-            className="dos-mobile-back dos-tone-fn"
-            onClick={() => {
-              setMobileView('list');
-              setActivePanel('left');
-            }}
-          >
-            Esc Back
-          </button>
         </section>
       </div>
 
