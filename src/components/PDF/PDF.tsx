@@ -3,9 +3,9 @@ import {
   PrivateField,
   ProfessionalExperience,
   additionalInfo,
+  allSkills,
   personal,
 } from '@content';
-import { getSkillsPdfLines } from '@/lib/skillsNetwork/buildGraph';
 import profileImage from '../../../public/images/profile.png';
 import {
   Document,
@@ -365,34 +365,21 @@ const PDF: React.FC<PDFProps> = ({ privateInformation }) => {
                   <CircleCheck size={fontSizes.m} />
                   <Text>Skills &amp; Expertise</Text>
                 </View>
-                {(() => {
-                  const { advanced, confident } = getSkillsPdfLines();
-                  return (
-                    <>
-                      <View>
-                        <View style={styles.itemHeading}>
-                          <View style={styles.sectionHeadingStars}>
-                            <Star size={fontSizes.xxs} />
-                            <Star size={fontSizes.xxs} />
-                            <Star size={fontSizes.xxs} />
-                          </View>
-                          <Text style={styles.bold}>Advanced</Text>
-                        </View>
-                        <Text>{advanced.join(', ')}</Text>
+                {allSkills.map((skill, skillIndex) => (
+                  <View key={skill._id}>
+                    <View style={styles.itemHeading}>
+                      <View style={styles.sectionHeadingStars}>
+                        {Array.from(
+                          Array(allSkills.length - skillIndex + 1),
+                        ).map((star, starIndex) => (
+                          <Star key={starIndex} size={fontSizes.xxs} />
+                        ))}
                       </View>
-                      <View style={{ marginTop: 8 }}>
-                        <View style={styles.itemHeading}>
-                          <View style={styles.sectionHeadingStars}>
-                            <Star size={fontSizes.xxs} />
-                            <Star size={fontSizes.xxs} />
-                          </View>
-                          <Text style={styles.bold}>Confident</Text>
-                        </View>
-                        <Text>{confident.join(', ')}</Text>
-                      </View>
-                    </>
-                  );
-                })()}
+                      <Text style={styles.bold}>{skill.title}</Text>
+                    </View>
+                    <Html {...htmlProps}>{skill.body.html}</Html>
+                  </View>
+                ))}
               </View>
             </View>
           </View>

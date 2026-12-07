@@ -14,9 +14,11 @@ const CONFIDENCE_RANK: Record<SkillConfidence, number> = {
   confident: 1,
 };
 
+import { GRAPH_RADIUS } from './layoutGraph';
+
 const RADIUS: Record<SkillConfidence, number> = {
-  advanced: 22,
-  confident: 14,
+  advanced: GRAPH_RADIUS.advanced,
+  confident: GRAPH_RADIUS.confident,
 };
 
 const network = skillsNetworkJson as SkillsNetworkFile;
@@ -81,23 +83,6 @@ export function buildSkillGraph(): SkillGraphData {
     nodes,
     edges: buildEdges(skills),
   };
-}
-
-/** Compact text for PDF: advanced skills first, then confident. */
-export function getSkillsPdfLines(): {
-  advanced: string[];
-  confident: string[];
-} {
-  const { skills } = getSkillsNetwork();
-  const advanced = skills
-    .filter((s) => s.confidence === 'advanced')
-    .map((s) => s.label)
-    .sort((a, b) => a.localeCompare(b));
-  const confident = skills
-    .filter((s) => s.confidence === 'confident')
-    .map((s) => s.label)
-    .sort((a, b) => a.localeCompare(b));
-  return { advanced, confident };
 }
 
 export const CATEGORY_KEYS = Object.keys(network.categories) as SkillCategory[];

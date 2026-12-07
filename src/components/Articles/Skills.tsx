@@ -1,4 +1,9 @@
 import { buildSkillGraph } from '@/lib/skillsNetwork/buildGraph';
+import {
+  computeGraphLayout,
+  DESKTOP_LAYOUT_SIZE,
+  MOBILE_LAYOUT_SIZE,
+} from '@/lib/skillsNetwork/layoutGraph';
 import { CheckIcon } from '@heroicons/react/24/solid';
 import React from 'react';
 import { SectionHeading } from '../SectionHeading/SectionHeading';
@@ -6,6 +11,21 @@ import { SkillsGraph } from './SkillsGraph';
 import { SkillsLegend } from './SkillsLegend';
 
 const graph = buildSkillGraph();
+const desktopLayout = computeGraphLayout(
+  graph,
+  DESKTOP_LAYOUT_SIZE.width,
+  DESKTOP_LAYOUT_SIZE.height,
+);
+const mobileLayout = computeGraphLayout(
+  graph,
+  MOBILE_LAYOUT_SIZE.width,
+  MOBILE_LAYOUT_SIZE.height,
+  {
+    tickCount: 420,
+    charge: -540,
+    clusterStrength: 0.07,
+  },
+);
 
 const Skills: React.FC = () => {
   const sortedLabels = [...graph.nodes]
@@ -20,7 +40,11 @@ const Skills: React.FC = () => {
         text="Skills &amp; Expertise"
       />
 
-      <SkillsGraph graph={graph} />
+      <SkillsGraph
+        graph={graph}
+        desktopLayout={desktopLayout}
+        mobileLayout={mobileLayout}
+      />
       <SkillsLegend categoryLabels={graph.categories} />
 
       <ul className="sr-only">

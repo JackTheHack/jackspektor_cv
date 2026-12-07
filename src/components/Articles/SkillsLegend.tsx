@@ -24,13 +24,13 @@ export function SkillsLegend({
         <div className="flex items-center gap-2 text-neutral-11">
           <span
             className="inline-block rounded-full border border-neutral-6 bg-neutral-3"
-            style={{ width: 28, height: 28 }}
+            style={{ width: 32, height: 32 }}
             aria-hidden
           />
           <span>Advanced</span>
           <span
             className="inline-block rounded-full border border-neutral-6 bg-neutral-3"
-            style={{ width: 18, height: 18 }}
+            style={{ width: 16, height: 16 }}
             aria-hidden
           />
           <span>Confident</span>
