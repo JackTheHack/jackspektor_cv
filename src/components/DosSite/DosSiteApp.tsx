@@ -374,9 +374,9 @@ export default function DosSiteApp({ payload }: DosSiteAppProps) {
                 }
               >
                 <div className="dos-list-header dos-tone-g" aria-hidden="true">
-                  <span>Name</span>
-                  <span>Size</span>
-                  <span>Date</span>
+                  <span className="dos-col-name">Name</span>
+                  <span className="dos-col-size">Size</span>
+                  <span className="dos-col-date">Date</span>
                 </div>
                 {listEntries.map((entry, index) => (
                   <button
