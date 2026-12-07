@@ -41,6 +41,13 @@ const expertiseCards: ExpertiseCard[] = [
     imageUrl: '/images/reactnative_icon.png',
     url: '/expertise/reactnative',
   },
+  {
+    title: 'Artificial Intelligence',
+    description:
+      'Shipping production LLM agents, real-time voice AI, and computer vision systems.',
+    imageUrl: '/images/ai_icon.png',
+    url: '/expertise/ai',
+  },
 ];
 
 function ExpertiseCard({ card }: { card: ExpertiseCard }) {
@@ -89,7 +96,7 @@ function ExpertiseCard({ card }: { card: ExpertiseCard }) {
 export default function ExpertiseLanding() {
   return (
     <section className="w-full bg-gray-100 px-12 py-6 dark:bg-neutral-1 md:py-8 lg:py-10">
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {expertiseCards.map((card, index) => (
           <div className="h-full" key={index}>
             <ExpertiseCard card={card} />
