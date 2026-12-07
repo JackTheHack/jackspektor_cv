@@ -21,6 +21,13 @@ const expertiseCards: ExpertiseCard[] = [
     url: '/expertise/sitecore',
   },
   {
+    title: 'Artificial Intelligence',
+    description:
+      'LLM agents, voice AI pipelines, tool calling, retrieval search, evals, and YOLO / ML.',
+    imageUrl: '/images/ai_icon.png',
+    url: '/expertise/ai',
+  },
+  {
     title: '.NET Framework',
     description:
       'Building native and cross-platform mobile applications for iOS and Android.',
@@ -89,7 +96,7 @@ function ExpertiseCard({ card }: { card: ExpertiseCard }) {
 export default function ExpertiseLanding() {
   return (
     <section className="w-full bg-gray-100 px-12 py-6 dark:bg-neutral-1 md:py-8 lg:py-10">
-      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {expertiseCards.map((card, index) => (
           <div className="h-full" key={index}>
             <ExpertiseCard card={card} />

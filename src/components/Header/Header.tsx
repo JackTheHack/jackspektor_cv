@@ -72,6 +72,9 @@ function TopMenu() {
       case 'sitecore':
         push('/expertise/sitecore');
         break;
+      case 'ai':
+        push('/expertise/ai');
+        break;
       default:
         push('/not-found');
         break;
@@ -124,6 +127,15 @@ function TopMenu() {
                         >
                           <PencilIcon className="size-4 text-gray-400 dark:text-gray-500" />
                           Sitecore CMS
+                        </button>
+                      </MenuItem>
+                      <MenuItem>
+                        <button
+                          className="group flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700"
+                          onClick={() => navigateExpertise('ai')}
+                        >
+                          <PlayCircleIcon className="size-4 text-gray-400 dark:text-gray-500" />
+                          Artificial Intelligence
                         </button>
                       </MenuItem>
                       <MenuItem>
