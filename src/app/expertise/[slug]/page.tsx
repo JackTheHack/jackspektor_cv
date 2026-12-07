@@ -45,6 +45,9 @@ function CaseStudyBlock({
 }: {
   caseStudy: CaseStudy | null | undefined;
 }) {
+  const images = caseStudy?.images ?? [];
+  const isSingleImage = images.length === 1;
+
   return (
     <div className="mt-12 rounded-lg bg-gray-100 p-8 dark:bg-gray-800">
       <h2 className="mb-4 text-3xl font-semibold">
@@ -54,18 +57,32 @@ function CaseStudyBlock({
         className="mb-6 text-lg"
         dangerouslySetInnerHTML={{ __html: caseStudy?.body.html || '' }}
       ></p>
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {caseStudy?.images?.map((image, index) => (
+      <div
+        className={
+          isSingleImage
+            ? 'mx-auto flex w-full max-w-3xl justify-center'
+            : 'grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3'
+        }
+      >
+        {images.map((image, index) => (
           <div
             key={`image${index}`}
-            className="relative aspect-[3/4] w-full overflow-hidden rounded-lg bg-white dark:bg-gray-900"
+            className={
+              isSingleImage
+                ? 'relative aspect-[3/2] w-full overflow-hidden rounded-lg bg-white dark:bg-gray-900'
+                : 'relative aspect-[3/4] w-full overflow-hidden rounded-lg bg-white dark:bg-gray-900'
+            }
           >
             <Image
               src={image}
-              alt={`${caseStudy.organization} app design screenshot ${index + 1}`}
+              alt={`${caseStudy?.organization} app design screenshot ${index + 1}`}
               fill
-              className="object-contain p-3"
-              sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              className="object-contain p-4"
+              sizes={
+                isSingleImage
+                  ? '(max-width: 768px) 100vw, 768px'
+                  : '(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw'
+              }
             />
           </div>
         ))}

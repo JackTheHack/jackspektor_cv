@@ -5,8 +5,6 @@ url: https://getquizcast.com
 keywords: ReactNative, Mongoose, Serverless, Strapi
 slug: quizcast
 images:
-  - /images/case-studies/quizcast-portfolio-overview.jpg
-  - /images/case-studies/quizcast-color-palette.jpg
   - /images/case-studies/quizcast-mockups.jpg
 ---
 
