@@ -6,17 +6,20 @@ keywords: Flutter, Dart, Provider, Lottie, flutter_tts, audioplayers, Microsoft 
 slug: alphabet-kingdom
 galleryLayout: landscape
 images:
-  - /images/case-studies/alphabet-kingdom/alphabet-kingdom-castle.webp
-  - /images/case-studies/alphabet-kingdom/alphabet-kingdom-spelling.webp
-  - /images/case-studies/alphabet-kingdom/alphabet-kingdom-story-mode.webp
+  - /images/case-studies/alphabet-kingdom/alphabet-kingdom-main-menu.webp
+  - /images/case-studies/alphabet-kingdom/alphabet-kingdom-story-map.webp
+  - /images/case-studies/alphabet-kingdom/alphabet-kingdom-word-matching.webp
+  - /images/case-studies/alphabet-kingdom/alphabet-kingdom-castle-building.webp
 imageAlts:
-  - Spelling round showing the word cow with three picture choices and a green check on the correct farm animal
-  - Story mode world map with the Forest themed word pack dialog open, showing coins and gems in the header
-  - Spelling round on a tablet asking the player to match the word shark to the correct sea animal picture
+  - Alphabet Kingdom title screen with Play and Shop buttons over the kingdom map
+  - Story mode world map with themed level nodes, gem and coin counters, and the Home button
+  - Spelling round showing the word panda above three illustrated answer choices on the map background
+  - Castle building screen with the Princess House purchase dialog, coin and gem costs, and kingdom picker
 imageCaptions:
-  - Phonics-style rounds — read the word, tap the matching illustration, and get instant visual feedback
-  - Story mode ties themed adventures on the map to downloadable word packs and gem rewards
-  - Landscape-friendly layouts on phones and tablets, with home navigation and currency always visible
+  - Main menu — branded entry with quick paths into play and the upgrade shop
+  - Story adventures — explore the map and unlock themed word packs for gems and coins
+  - Word matching — read the target word and choose the correct picture to earn rewards
+  - Build the kingdom — spend coins and gems on castle upgrades such as the Princess House
 ---
 
 Alphabet Kingdom is an early-reading game for children aged 4–8, built in New Zealand and published on Google Play (package `com.jackspektor.readingkingdom`) under developer name Yevgen Spektor. Kids learn to spell through themed word packs, earn coins and gems, and decorate a castle while exploring story-driven adventures on a colorful world map.\
