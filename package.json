@@ -16,6 +16,9 @@
     "tailwind"
   ],
   "homepage": "https://github.com/colinhemphill/nextjs-resume",
+  "engines": {
+    "node": "26.x"
+  },
   "scripts": {
     "build": "next build",
     "build:content": "contentlayer2 build",
