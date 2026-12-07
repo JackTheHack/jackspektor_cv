@@ -4,11 +4,19 @@ import { buildDosCvPages } from 'src/lib/cv-dos/buildPages';
 import CVDosPrintBar from './CVDosPrintBar';
 import DosTerm from './DosTerm';
 
-export default function CVDosView() {
+type CVDosViewProps = {
+  printMode?: boolean;
+};
+
+export default function CVDosView({ printMode = false }: CVDosViewProps) {
   const { pageHtml } = buildDosCvPages();
 
+  const wrapperClass = printMode
+    ? 'cv-dos-wrapper cv-dos-print-mode'
+    : 'cv-dos-wrapper';
+
   return (
-    <>
+    <div className={wrapperClass}>
       <style dangerouslySetInnerHTML={{ __html: DOS_PALETTE_CSS }} />
       {pageHtml.map((html, index) => (
         <div
@@ -24,7 +32,7 @@ export default function CVDosView() {
           <DosTerm html={html} />
         </div>
       ))}
-      <CVDosPrintBar />
-    </>
+      {!printMode ? <CVDosPrintBar /> : null}
+    </div>
   );
 }

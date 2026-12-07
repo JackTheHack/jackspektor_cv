@@ -40,6 +40,8 @@ export default function DosTerm({ html }: DosTermProps) {
       row.style.height = `${lineHeight}px`;
       row.style.lineHeight = `${lineHeight}px`;
     });
+
+    term.dataset.dosCalibrated = 'true';
   }, [html]);
 
   return <div ref={ref} className="term" dangerouslySetInnerHTML={{ __html: html }} />;

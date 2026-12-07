@@ -7,6 +7,11 @@ export const metadata: Metadata = {
   description: `Norton Commander–style printable CV for ${fullName}.`,
 };
 
-export default function DosCvPage() {
-  return <CVDosView />;
+type DosCvPageProps = {
+  searchParams?: { print?: string };
+};
+
+export default function DosCvPage({ searchParams }: DosCvPageProps) {
+  const printMode = searchParams?.print === '1';
+  return <CVDosView printMode={printMode} />;
 }

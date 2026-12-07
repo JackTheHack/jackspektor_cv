@@ -10,7 +10,5 @@ const dosMono = IBM_Plex_Mono({
 });
 
 export default function DosCvLayout({ children }: PropsWithChildren) {
-  return (
-    <div className={`cv-dos-wrapper ${dosMono.variable}`}>{children}</div>
-  );
+  return <div className={dosMono.variable}>{children}</div>;
 }

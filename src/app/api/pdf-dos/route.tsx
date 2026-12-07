@@ -1,12 +1,12 @@
-import { renderToBuffer } from '@react-pdf/renderer';
 import { NextResponse } from 'next/server';
-import DosPDF from 'src/components/CVDos/DosPDF';
+import { renderDosCvPdf } from 'src/lib/cv-dos/renderDosCvPdf';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+export const maxDuration = 60;
 
 export async function GET() {
-  const pdfBuffer = await renderToBuffer(<DosPDF />);
+  const pdfBuffer = await renderDosCvPdf();
 
   return new NextResponse(pdfBuffer, {
     headers: {

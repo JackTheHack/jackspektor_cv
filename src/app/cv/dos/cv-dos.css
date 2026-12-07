@@ -1,4 +1,5 @@
-body:has(.cv-dos-wrapper) > header,
+/* Site chrome uses <div> for header, <footer> for footer — not <header>. */
+body:has(.cv-dos-wrapper) > div:first-of-type,
 body:has(.cv-dos-wrapper) > footer {
   display: none;
 }
@@ -11,6 +12,13 @@ body:has(.cv-dos-wrapper) {
   background: #888;
   min-height: 100vh;
   padding: 12px 0 80px;
+}
+
+.cv-dos-wrapper.cv-dos-print-mode {
+  background: #000;
+  min-height: 0;
+  padding: 0;
+  margin: 0;
 }
 
 .cv-dos-print-bar {
@@ -68,12 +76,19 @@ body:has(.cv-dos-wrapper) {
     margin: 0 !important;
     page-break-after: always;
     break-after: page;
+    break-inside: avoid;
   }
 
   .cv-dos-page:last-child {
-    page-break-after: auto;
-    break-after: auto;
+    page-break-after: avoid;
+    break-after: avoid;
   }
+}
+
+body:has(.cv-dos-print-mode) {
+  margin: 0;
+  padding: 0;
+  background: #000 !important;
 }
 
 .cv-dos-page {

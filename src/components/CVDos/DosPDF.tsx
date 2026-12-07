@@ -8,7 +8,12 @@ import {
 } from '@react-pdf/renderer';
 import path from 'path';
 import { buildDosCvGrids } from 'src/lib/cv-dos/buildPages';
-import { DOS_COLS, DOS_ROWS } from 'src/lib/cv-dos/dimensions';
+import {
+  DOS_PDF_FONT_SIZE,
+  DOS_PDF_LINE_HEIGHT,
+  DOS_PDF_PAGE_HEIGHT,
+  DOS_PDF_PAGE_WIDTH,
+} from 'src/lib/cv-dos/dosPdfMetrics';
 import { Grid } from 'src/lib/cv-dos/grid';
 import { dosPdfStyle } from 'src/lib/cv-dos/palettePdf';
 
@@ -28,36 +33,70 @@ Font.register({
   ],
 });
 
-const A4_WIDTH = 595.28;
-const A4_HEIGHT = 841.89;
-const LINE_HEIGHT = A4_HEIGHT / DOS_ROWS;
-const FONT_SIZE = LINE_HEIGHT * 0.9;
-const CHAR_WIDTH = A4_WIDTH / DOS_COLS;
-
 const styles = StyleSheet.create({
   page: {
     padding: 0,
-    width: A4_WIDTH,
-    height: A4_HEIGHT,
+    width: DOS_PDF_PAGE_WIDTH,
+    height: DOS_PDF_PAGE_HEIGHT,
     backgroundColor: '#0000aa',
   },
   screen: {
     position: 'relative',
-    width: A4_WIDTH,
-    height: A4_HEIGHT,
+    width: DOS_PDF_PAGE_WIDTH,
+    height: DOS_PDF_PAGE_HEIGHT,
     backgroundColor: '#0000aa',
   },
   row: {
-    position: 'relative',
-    width: A4_WIDTH,
-    height: LINE_HEIGHT,
+    position: 'absolute',
+    left: 0,
+    width: DOS_PDF_PAGE_WIDTH,
+    height: DOS_PDF_LINE_HEIGHT,
+    overflow: 'hidden',
   },
-  glyph: {
+  rowText: {
     fontFamily: 'DosMono',
-    fontSize: FONT_SIZE,
-    lineHeight: LINE_HEIGHT,
+    fontSize: DOS_PDF_FONT_SIZE,
+    lineHeight: DOS_PDF_LINE_HEIGHT,
+    letterSpacing: 0,
   },
 });
+
+function DosRow({
+  rowIndex,
+  segments,
+}: {
+  rowIndex: number;
+  segments: Array<{ text: string; cls: string }>;
+}) {
+  return (
+    <View
+      style={[
+        styles.row,
+        {
+          top: rowIndex * DOS_PDF_LINE_HEIGHT,
+        },
+      ]}
+    >
+      <Text style={styles.rowText} wrap={false}>
+        {segments.map((segment, segIndex) => {
+          const cell = dosPdfStyle(segment.cls);
+          return (
+            <Text
+              key={segIndex}
+              style={{
+                color: cell.color,
+                backgroundColor: cell.backgroundColor,
+                fontWeight: cell.fontWeight ?? 400,
+              }}
+            >
+              {segment.text}
+            </Text>
+          );
+        })}
+      </Text>
+    </View>
+  );
+}
 
 function DosPage({ grid }: { grid: Grid }) {
   const rows = grid.rowSegments();
@@ -65,39 +104,9 @@ function DosPage({ grid }: { grid: Grid }) {
   return (
     <Page size="A4" style={styles.page}>
       <View style={styles.screen}>
-        {rows.map((segments, rowIndex) => {
-          let x = 0;
-          return (
-            <View key={rowIndex} style={styles.row}>
-              {segments.map((segment, segIndex) => {
-                const width = segment.text.length * CHAR_WIDTH;
-                const cell = dosPdfStyle(segment.cls);
-                const node = (
-                  <Text
-                    key={segIndex}
-                    hyphenationCallback={(word) => [word]}
-                    style={[
-                      styles.glyph,
-                      {
-                        position: 'absolute',
-                        left: x,
-                        top: 0,
-                        width,
-                        color: cell.color,
-                        backgroundColor: cell.backgroundColor,
-                        fontWeight: cell.fontWeight ?? 400,
-                      },
-                    ]}
-                  >
-                    {segment.text}
-                  </Text>
-                );
-                x += width;
-                return node;
-              })}
-            </View>
-          );
-        })}
+        {rows.map((segments, rowIndex) => (
+          <DosRow key={rowIndex} rowIndex={rowIndex} segments={segments} />
+        ))}
       </View>
     </Page>
   );
