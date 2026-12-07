@@ -201,6 +201,45 @@ export class Grid {
     }
     return out.join('');
   }
+
+  rowSegments(): Array<Array<{ text: string; cls: string }>> {
+    const rows: Array<Array<{ text: string; cls: string }>> = [];
+    for (const row of this.c) {
+      const padded: Cell[] = row.map((cell) => cell);
+      if (padded.length < this.cols) {
+        const fill = padded.at(-1)?.[1] ?? 'n';
+        while (padded.length < this.cols) {
+          padded.push([' ', fill]);
+        }
+      }
+      const segs: Array<{ text: string; cls: string }> = [];
+      let cur: string | null = null;
+      let buf = '';
+      for (const [ch, cl] of padded.slice(0, this.cols)) {
+        if (cl !== cur) {
+          if (buf) {
+            segs.push({ text: buf, cls: cur ?? 'n' });
+          }
+          cur = cl;
+          buf = '';
+        }
+        buf += ch;
+      }
+      if (buf) {
+        segs.push({ text: buf, cls: cur ?? 'n' });
+      }
+      let charCount = 0;
+      for (const s of segs) {
+        charCount += s.text.length;
+      }
+      if (charCount < this.cols && segs.length > 0) {
+        const last = segs[segs.length - 1];
+        last.text = last.text + ' '.repeat(this.cols - charCount);
+      }
+      rows.push(segs);
+    }
+    return rows;
+  }
 }
 
 export function joinV(

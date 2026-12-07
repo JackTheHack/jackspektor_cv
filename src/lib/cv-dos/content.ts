@@ -10,6 +10,7 @@ import {
 } from 'src/helpers/utils';
 import { parseExperienceBody } from './parseExperience';
 import {
+  formatCompactJobDates,
   formatJobDates,
   itemsFromSkillBody,
   parseMonthYear,
@@ -24,6 +25,7 @@ export type DosJob = {
   title: string;
   company: string;
   dates: string;
+  tableDates: string;
   bullets: string[];
   projects: ReturnType<typeof parseExperienceBody>['projects'];
   startYear: number;
@@ -100,6 +102,7 @@ export function loadDosCvData(): DosCvData {
       title: exp.title,
       company: exp.organization,
       dates: formatJobDates(exp.startDate, exp.endDate),
+      tableDates: formatCompactJobDates(exp.startDate, exp.endDate),
       bullets: parsed.bullets,
       projects: parsed.projects,
       startYear: years.start,

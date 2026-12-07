@@ -6,6 +6,11 @@ import {
 } from './content';
 import { DOS_COLS, DOS_LW, DOS_ROWS } from './dimensions';
 import { Grid, joinV } from './grid';
+import {
+  computeJobTableColumns,
+  formatJobTableHeader,
+  formatJobTableLine,
+} from './jobTable';
 import { DosProject } from './parseExperience';
 import { sanitizeDosText, tokens, wrap } from './text';
 
@@ -411,7 +416,7 @@ function buildPageShell(
   return { g, right };
 }
 
-function buildPage1(data: DosCvData): string {
+function buildPage1(data: DosCvData): Grid {
   const g = new Grid(COLS, ROWS);
   menu(g, MENU);
 
@@ -455,19 +460,10 @@ function buildPage1(data: DosCvData): string {
     rightX,
     rightW,
   );
-  const roleW = 18;
-  const coW = 13;
-  const dateW = right.w - roleW - coW;
-  right.put(
-    (' Role'.padEnd(roleW) + 'Company'.padEnd(coW) + 'Dates').slice(0, right.w),
-    'g',
-  );
+  const tableCols = computeJobTableColumns(data.jobs, right.w);
+  right.put(formatJobTableHeader(tableCols, right.w), 'g');
   data.jobs.forEach((job, index) => {
-    const line = (
-      ` ${job.title}`.slice(0, roleW - 1).padEnd(roleW) +
-      job.company.slice(0, coW).padEnd(coW) +
-      job.dates.slice(0, dateW)
-    ).slice(0, right.w);
+    const line = formatJobTableLine(job, tableCols, right.w);
     g.put(right.x, right.y, line, index === 0 ? 'sel' : 'n', line.length);
     right.y += 1;
   });
@@ -496,11 +492,11 @@ function buildPage1(data: DosCvData): string {
 
   cmd(g, 'type jack_spektor.txt | more');
   fbar(g, FBAR);
-  return g.html();
+  return g;
 }
 
 function buildPage2(data: DosCvData): {
-  html: string;
+  grid: Grid;
   state: ExperienceFlowState;
 } {
   const hasLeft =
@@ -538,13 +534,13 @@ function buildPage2(data: DosCvData): {
     }
   }
 
-  return { html: g.html(), state };
+  return { grid: g, state };
 }
 
 function buildExperienceContinuationPage(
   data: DosCvData,
   state: ExperienceFlowState,
-): { html: string; state: ExperienceFlowState } {
+): { grid: Grid; state: ExperienceFlowState } {
   const { g, right } = buildPageShell(
     data,
     false,
@@ -571,26 +567,20 @@ function buildExperienceContinuationPage(
     }
   }
 
-  return { html: g.html(), state: next };
+  return { grid: g, state: next };
 }
 
-export function buildDosCvPages(): {
-  pageHtml: string[];
-  hasLeftOnPage2: boolean;
-} {
+export function buildDosCvGrids(): Grid[] {
   const data = loadDosCvData();
-  const pages: string[] = [buildPage1(data)];
+  const grids: Grid[] = [buildPage1(data)];
 
-  const hasLeftOnPage2 =
-    data.achievements.length > 0 || data.hobbies.trim().length > 0;
-
-  let { html: page2, state } = buildPage2(data);
-  pages.push(page2);
+  let { grid: page2, state } = buildPage2(data);
+  grids.push(page2);
 
   let guard = 0;
   while (!state.done && guard < 5) {
     const result = buildExperienceContinuationPage(data, state);
-    pages.push(result.html);
+    grids.push(result.grid);
     if (
       result.state.jobIdx === state.jobIdx &&
       result.state.projectIdx === state.projectIdx &&
@@ -602,5 +592,19 @@ export function buildDosCvPages(): {
     guard += 1;
   }
 
-  return { pageHtml: pages, hasLeftOnPage2 };
+  return grids;
+}
+
+export function buildDosCvPages(): {
+  pageHtml: string[];
+  hasLeftOnPage2: boolean;
+} {
+  const data = loadDosCvData();
+  const grids = buildDosCvGrids();
+
+  return {
+    pageHtml: grids.map((g) => g.html()),
+    hasLeftOnPage2:
+      data.achievements.length > 0 || data.hobbies.trim().length > 0,
+  };
 }

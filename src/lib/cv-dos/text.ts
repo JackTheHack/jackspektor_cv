@@ -115,6 +115,19 @@ const MONTHS: Record<string, number> = {
   december: 12,
 };
 
+export function monthNumberFromDate(value: string): number {
+  const parts = value.trim().split(/\s+/);
+  if (parts.length < 2) {
+    return 1;
+  }
+  return MONTHS[parts[0].toLowerCase()] ?? 1;
+}
+
+export function yearFromDate(value: string): number {
+  const parts = value.trim().split(/\s+/);
+  return parseInt(parts[parts.length - 1], 10);
+}
+
 export function parseMonthYear(value: string): number {
   const parts = value.trim().split(/\s+/);
   if (parts.length < 2) {
@@ -143,6 +156,22 @@ export function formatJobDates(
   const start = formatShortMonth(startDate);
   const end = endDate ? formatShortMonth(endDate) : 'Current';
   return `${start} — ${end}`;
+}
+
+/** Compact dates for the page-1 experience table (e.g. 10/18-now). */
+export function formatCompactJobDates(
+  startDate: string,
+  endDate?: string | null,
+): string {
+  const sm = monthNumberFromDate(startDate);
+  const sy = yearFromDate(startDate) % 100;
+  const start = `${sm}/${sy.toString().padStart(2, '0')}`;
+  if (!endDate) {
+    return `${start}-now`;
+  }
+  const em = monthNumberFromDate(endDate);
+  const ey = yearFromDate(endDate) % 100;
+  return `${start}-${em}/${ey.toString().padStart(2, '0')}`;
 }
 
 export function tokens(

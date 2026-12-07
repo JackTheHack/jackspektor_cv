@@ -13,7 +13,7 @@ import {
 import React, { useState, useRef, useContext } from 'react';
 import { fullName } from '../../helpers/utils';
 import { Heading } from '../Heading/Heading';
-import ButtonLink from '../Button/ButtonLink';
+import DosPdfDownloadButton from '../CVDos/DosPdfDownloadButton';
 import PDFDownloadButton from '../PDF/PDFDownloadButton';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
@@ -257,9 +257,13 @@ export const Header: React.FC<HeaderProps> = ({ secret }) => {
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <PDFDownloadButton secret={secret} />
-            <ButtonLink href="/cv/dos" size="sm" className="border-neutral-8">
-              DOS CV
-            </ButtonLink>
+            <DosPdfDownloadButton size="sm" className="border-neutral-8" />
+            <Link
+              href="/cv/dos"
+              className="text-sm font-medium text-neutral-11 underline-offset-2 hover:underline"
+            >
+              Preview
+            </Link>
           </div>
           <DarkModeToggle />
         </div>
