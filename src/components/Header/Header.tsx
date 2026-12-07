@@ -29,7 +29,11 @@ import {
   TrashIcon,
 } from '@heroicons/react/16/solid';
 
-import { DocumentIcon, AcademicCapIcon } from '@heroicons/react/24/outline';
+import {
+  DocumentIcon,
+  AcademicCapIcon,
+  DevicePhoneMobileIcon,
+} from '@heroicons/react/24/outline';
 import Link from 'next/link';
 import DarkModeToggle from '../DarkModeToggle/DarkModeToggle';
 
@@ -74,6 +78,9 @@ function TopMenu() {
         break;
       case 'ai':
         push('/expertise/ai');
+        break;
+      case 'flutter':
+        push('/expertise/flutter');
         break;
       default:
         push('/not-found');
@@ -163,6 +170,15 @@ function TopMenu() {
                         >
                           <TrashIcon className="size-4 text-gray-400 dark:text-gray-500" />
                           React Native
+                        </button>
+                      </MenuItem>
+                      <MenuItem>
+                        <button
+                          className="group flex w-full items-center gap-2 rounded-lg px-3 py-1.5 text-gray-700 hover:bg-gray-100 dark:text-gray-200 dark:hover:bg-gray-700"
+                          onClick={() => navigateExpertise('flutter')}
+                        >
+                          <DevicePhoneMobileIcon className="size-4 text-gray-400 dark:text-gray-500" />
+                          Flutter
                         </button>
                       </MenuItem>
                     </MenuItems>

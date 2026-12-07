@@ -21,3 +21,5 @@ jobs:
         run: bun run build:content
       - name: Unit tests
         run: bun test
+      - name: Next.js production build (Node 26)
+        run: npm run build
