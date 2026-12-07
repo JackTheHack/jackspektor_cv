@@ -455,15 +455,18 @@ function buildPage1(data: DosCvData): string {
     rightX,
     rightW,
   );
+  const roleW = 18;
+  const coW = 13;
+  const dateW = right.w - roleW - coW;
   right.put(
-    (' Role'.padEnd(22) + 'Company'.padEnd(14) + 'Dates').slice(0, right.w),
+    (' Role'.padEnd(roleW) + 'Company'.padEnd(coW) + 'Dates').slice(0, right.w),
     'g',
   );
   data.jobs.forEach((job, index) => {
     const line = (
-      ` ${job.title}`.padEnd(22) +
-      job.company.padEnd(14) +
-      job.dates
+      ` ${job.title}`.slice(0, roleW - 1).padEnd(roleW) +
+      job.company.slice(0, coW).padEnd(coW) +
+      job.dates.slice(0, dateW)
     ).slice(0, right.w);
     g.put(right.x, right.y, line, index === 0 ? 'sel' : 'n', line.length);
     right.y += 1;
