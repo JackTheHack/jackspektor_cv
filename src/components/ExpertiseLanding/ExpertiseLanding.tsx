@@ -21,6 +21,13 @@ const expertiseCards: ExpertiseCard[] = [
     url: '/expertise/sitecore',
   },
   {
+    title: 'Artificial Intelligence',
+    description:
+      'LLM agents, voice AI pipelines, tool calling, retrieval search, evals, and YOLO / ML.',
+    imageUrl: '/images/ai_icon.png',
+    url: '/expertise/ai',
+  },
+  {
     title: '.NET Framework',
     description:
       'Building native and cross-platform mobile applications for iOS and Android.',
@@ -40,13 +47,6 @@ const expertiseCards: ExpertiseCard[] = [
       'Developing intelligent systems and predictive models for various industries.',
     imageUrl: '/images/reactnative_icon.png',
     url: '/expertise/reactnative',
-  },
-  {
-    title: 'Artificial Intelligence',
-    description:
-      'Shipping production LLM agents, real-time voice AI, and computer vision systems.',
-    imageUrl: '/images/ai_icon.png',
-    url: '/expertise/ai',
   },
 ];
 

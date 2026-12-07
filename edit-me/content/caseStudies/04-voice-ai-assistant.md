@@ -1,10 +1,10 @@
 ---
-title: Real-time AI voice and chat assistant
-organization: Property management
+title: Real-time Voice AI Agent
+organization: Reference architecture
 keywords: LiveKit, AssemblyAI, LLM agents, Turso, Typesense, Inngest, Flutter
 slug: voice-ai-assistant
 ---
 
-This project delivers a real-time AI voice and chat assistant for a property management business, enabling tenants and property owners to ask everyday questions and receive answers sourced from live operational data rather than static FAQs. The assistant supports spoken interaction on mobile and typed conversation on the web, with a consistent grounding layer so responses reflect current records across the portfolio.\
+This system is a real-time voice and web-chat agent built on a modular pipeline: speech-to-text, LLM reasoning, and text-to-speech on LiveKit Agents, with parallel typed chat using the same grounding and tool layer. Sessions are authenticated through a JWT token service; mobile clients use Flutter.\
 \
-The architecture couples a LiveKit Agents voice pipeline (speech-to-text, reasoning, text-to-speech) with function-calling tools that read from a Turso/libSQL datastore and search indexed content in Typesense. AssemblyAI transcription includes dynamic keyterm boosting tuned per caller; multiple LLM providers with automatic failover improve availability; and Inngest-driven sync jobs with Redis caching keep search indexes and agent context aligned with upstream systems. The solution is containerised with Docker Compose and deployed to Fly.io, with structured evaluations used to catch regressions in tool selection and answer quality as the product evolves.
+Function-calling tools perform bounded multi-step queries against Turso/libSQL and retrieve context from Typesense indexes. AssemblyAI Universal transcription uses per-session keyterm boosting with Redis-backed caching. Multiple LLM backends (Groq, xAI Grok, Cerebras, LiveKit Inference, and selected open-weight and Gemini routes via the Vercel AI SDK) fail over automatically when a provider errors or rate-limits. Cartesia Sonic handles synthesis. Inngest jobs refresh upstream data into databases and search indexes; the stack runs under Docker Compose on Fly.io. A structured evaluation harness tracks regressions in tool routing and answer quality across model and prompt changes.
