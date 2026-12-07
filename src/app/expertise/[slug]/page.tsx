@@ -55,16 +55,28 @@ function CaseStudyBlock({
         dangerouslySetInnerHTML={{ __html: caseStudy?.body.html || '' }}
       ></p>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {caseStudy?.images?.map((image, index) => (
-          <Image
-            key={`image${index}`}
-            src={image}
-            alt={`Case study image ${index}`}
-            width={300}
-            height={200}
-            className="rounded-lg"
-          />
-        ))}
+        {caseStudy?.images?.map((image, index) => {
+          const alt =
+            caseStudy.imageAlts?.[index] ??
+            `${caseStudy.title} screenshot ${index + 1}`;
+          return (
+            <figure key={`image${index}`} className="flex flex-col gap-2">
+              <Image
+                src={image}
+                alt={alt}
+                width={600}
+                height={400}
+                className="h-auto w-full rounded-lg"
+                sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+              />
+              {caseStudy.imageAlts?.[index] ? (
+                <figcaption className="text-center text-sm text-gray-600 dark:text-gray-300">
+                  {caseStudy.imageAlts[index]}
+                </figcaption>
+              ) : null}
+            </figure>
+          );
+        })}
       </div>
     </div>
   );
