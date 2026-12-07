@@ -200,6 +200,23 @@ export const CaseStudy = defineDocumentType(() => ({
       description: 'Array of image URLs related to the case study',
       required: false,
     },
+    imageAlts: {
+      type: 'list',
+      of: { type: 'string' },
+      description: 'Alt text for each case study image (parallel to images)',
+      required: false,
+    },
+    imageCaptions: {
+      type: 'list',
+      of: { type: 'string' },
+      description: 'Captions for each case study image (parallel to images)',
+      required: false,
+    },
+    galleryLayout: {
+      type: 'string',
+      description: 'Optional gallery layout hint (e.g. portrait, landscape)',
+      required: false,
+    },
   },
 }));
 

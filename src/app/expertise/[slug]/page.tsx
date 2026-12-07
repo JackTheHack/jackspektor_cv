@@ -45,6 +45,26 @@ function CaseStudyBlock({
 }: {
   caseStudy: CaseStudy | null | undefined;
 }) {
+  const isPortraitGallery = caseStudy?.galleryLayout === 'portrait';
+  const isLandscapeGallery = caseStudy?.galleryLayout === 'landscape';
+
+  const gridClass = isPortraitGallery
+    ? 'grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3'
+    : isLandscapeGallery
+      ? 'grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3'
+      : 'grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3';
+
+  const frameClass = isPortraitGallery
+    ? 'relative mx-auto aspect-[9/16] w-full max-w-[280px] overflow-hidden rounded-lg bg-gray-200 dark:bg-gray-900'
+    : isLandscapeGallery
+      ? 'relative aspect-[4/3] w-full overflow-hidden rounded-lg bg-gray-200 dark:bg-gray-900'
+      : 'relative overflow-hidden rounded-lg';
+
+  const imageClass =
+    isPortraitGallery || isLandscapeGallery
+      ? 'h-full w-full object-contain'
+      : 'rounded-lg';
+
   return (
     <div className="mt-12 rounded-lg bg-gray-100 p-8 dark:bg-gray-800">
       <h2 className="mb-4 text-3xl font-semibold">
@@ -54,17 +74,35 @@ function CaseStudyBlock({
         className="mb-6 text-lg"
         dangerouslySetInnerHTML={{ __html: caseStudy?.body.html || '' }}
       ></p>
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
-        {caseStudy?.images?.map((image, index) => (
-          <Image
-            key={`image${index}`}
-            src={image}
-            alt={`Case study image ${index}`}
-            width={300}
-            height={200}
-            className="rounded-lg"
-          />
-        ))}
+      <div className={gridClass}>
+        {caseStudy?.images?.map((image, index) => {
+          const alt =
+            caseStudy.imageAlts?.[index] ?? `Case study image ${index + 1}`;
+          const caption = caseStudy.imageCaptions?.[index];
+
+          return (
+            <figure key={`image${index}`} className="flex flex-col gap-2">
+              <div className={frameClass}>
+                <Image
+                  src={image}
+                  alt={alt}
+                  width={
+                    isPortraitGallery ? 280 : isLandscapeGallery ? 540 : 300
+                  }
+                  height={
+                    isPortraitGallery ? 498 : isLandscapeGallery ? 405 : 200
+                  }
+                  className={imageClass}
+                />
+              </div>
+              {caption ? (
+                <figcaption className="text-center text-sm text-gray-600 dark:text-gray-400">
+                  {caption}
+                </figcaption>
+              ) : null}
+            </figure>
+          );
+        })}
       </div>
     </div>
   );
