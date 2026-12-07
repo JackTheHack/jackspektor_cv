@@ -261,7 +261,17 @@ export const Header: React.FC<HeaderProps> = ({ secret }) => {
               DOS CV
             </ButtonLink>
           </div>
-          <DarkModeToggle />
+          <div className="flex items-center gap-2">
+            <Link
+              href="/dos"
+              className="rounded-full bg-gray-200 px-3 py-2 font-mono text-sm font-bold text-gray-800 hover:bg-gray-300 dark:bg-gray-700 dark:text-gray-100 dark:hover:bg-gray-600"
+              title="DOS mode"
+              aria-label="DOS mode"
+            >
+              &gt;_
+            </Link>
+            <DarkModeToggle />
+          </div>
         </div>
         <TopMenu />
       </div>
