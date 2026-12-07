@@ -56,14 +56,18 @@ function CaseStudyBlock({
       ></p>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
         {caseStudy?.images?.map((image, index) => (
-          <Image
+          <div
             key={`image${index}`}
-            src={image}
-            alt={`${caseStudy.organization} app design screenshot ${index + 1}`}
-            width={300}
-            height={200}
-            className="rounded-lg"
-          />
+            className="relative aspect-[3/4] w-full overflow-hidden rounded-lg bg-white dark:bg-gray-900"
+          >
+            <Image
+              src={image}
+              alt={`${caseStudy.organization} app design screenshot ${index + 1}`}
+              fill
+              className="object-contain p-3"
+              sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            />
+          </div>
         ))}
       </div>
     </div>

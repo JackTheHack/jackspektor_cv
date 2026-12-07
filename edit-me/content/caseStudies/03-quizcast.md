@@ -6,8 +6,8 @@ keywords: ReactNative, Mongoose, Serverless, Strapi
 slug: quizcast
 images:
   - /images/case-studies/quizcast-portfolio-overview.jpg
-  - /images/case-studies/quizcast-profile-screen.jpg
-  - /images/case-studies/quizcast-reward-redeem-screen.jpg
+  - /images/case-studies/quizcast-color-palette.jpg
+  - /images/case-studies/quizcast-mockups.jpg
 ---
 
 Quizcast is a cross-platform mobile app designed to bring the excitement of pub quizzes to users' smartphones, available on both iOS and Android. The app features a wide variety of trivia categories, real-time multiplayer modes, and engaging functionalities to create a social and competitive quiz experience. The primary goal was to develop an intuitive, visually appealing, and highly interactive app that caters to both trivia enthusiasts and casual players.\
