@@ -1,3 +1,5 @@
+import { sanitizeDosText } from './text';
+
 export type DosProject = {
   name: string;
   tech: string;
@@ -11,7 +13,11 @@ export type ParsedExperience = {
 };
 
 function cleanLine(line: string): string {
-  return line.replace(/\\\s*$/g, '').trim();
+  return sanitizeDosText(line.replace(/\\\s*$/g, ''));
+}
+
+function isResponsibilitiesHeader(header: string): boolean {
+  return /responso?ibilit/i.test(header);
 }
 
 export function parseExperienceBody(raw: string): ParsedExperience {
@@ -26,10 +32,10 @@ export function parseExperienceBody(raw: string): ParsedExperience {
     if (!headerMatch) {
       continue;
     }
-    const header = headerMatch[1].replace(/:$/, '').trim();
+    const header = sanitizeDosText(headerMatch[1].replace(/:$/, '').trim());
     const rest = chunk.slice(headerMatch[0].length).trim();
 
-    if (/responsibilit/i.test(header)) {
+    if (isResponsibilitiesHeader(header)) {
       for (const line of rest.split('\n')) {
         const trimmed = line.trim();
         if (trimmed.startsWith('-')) {
@@ -40,16 +46,39 @@ export function parseExperienceBody(raw: string): ParsedExperience {
     }
 
     const tech =
-      rest.match(/Technologies?:\s*([\s\S]*?)(?=\n\s*Goal:|$)/i)?.[1] ?? '';
-    const goal = rest.match(/Goal:\s*([\s\S]*?)(?=\n\s*Result:|$)/i)?.[1] ?? '';
+      rest.match(/Technologies?:\s*([\s\S]*?)(?=\n\s*(?:Goal|Achievement|Result):|$)/i)?.[1] ??
+      '';
+    const goal =
+      rest.match(
+        /Goal:\s*([\s\S]*?)(?=\n\s*(?:Achievement|Result):|$)/i,
+      )?.[1] ?? '';
+    const achievement =
+      rest.match(/Achievement:\s*([\s\S]*?)(?=\n\s*Result:|$)/i)?.[1] ?? '';
     const result = rest.match(/Result:\s*([\s\S]*?)$/i)?.[1] ?? '';
 
-    projects.push({
+    const goalText = cleanLine(goal.replace(/\n/g, ' '));
+    const achievementText = cleanLine(achievement.replace(/\n/g, ' '));
+    const resultText = cleanLine(result.replace(/\n/g, ' '));
+    const combinedResult = [achievementText, resultText]
+      .filter(Boolean)
+      .join(' ')
+      .trim();
+
+    const project = {
       name: header,
       tech: cleanLine(tech.replace(/\n/g, ' ')),
-      goal: cleanLine(goal.replace(/\n/g, ' ')),
-      result: cleanLine(result.replace(/\n/g, ' ')),
-    });
+      goal: goalText,
+      result: combinedResult,
+    };
+
+    if (
+      isResponsibilitiesHeader(project.name) ||
+      (!project.tech && !project.goal && !project.result)
+    ) {
+      continue;
+    }
+
+    projects.push(project);
   }
 
   return { bullets, projects };

@@ -13,6 +13,7 @@ import {
   formatJobDates,
   itemsFromSkillBody,
   parseMonthYear,
+  sanitizeDosText,
   stripHtmlToText,
   stripMarkdownToText,
 } from './text';
@@ -107,14 +108,26 @@ export function loadDosCvData(): DosCvData {
   });
 
   const achievements: DosAchievement[] = sortedAchievements.map((item) => {
-    const bodyText = stripHtmlToText(item.body.html);
+    const bodyText = stripHtmlToText(item.body.html, true);
+    const orgLabel = sanitizeDosText(item.organization);
     const lines = bodyText
       .split(/\n+/)
-      .map((line) => line.trim())
-      .filter(Boolean);
+      .map((line) => sanitizeDosText(line))
+      .filter((line) => {
+        if (!line) {
+          return false;
+        }
+        if (line === orgLabel || line === `${orgLabel}.`) {
+          return false;
+        }
+        if (/^achievement:?$/i.test(line)) {
+          return false;
+        }
+        return true;
+      });
     return {
-      title: item.achievement,
-      organization: item.organization,
+      title: sanitizeDosText(item.achievement),
+      organization: orgLabel,
       year: item.completionYear ?? undefined,
       lines,
     };

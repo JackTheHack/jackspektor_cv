@@ -77,33 +77,54 @@ body:has(.cv-dos-wrapper) {
 }
 
 .cv-dos-page {
+  --dos-rows: 75;
+  --dos-cols: 107;
+  --dos-pad: 2.5mm;
+  --dos-inner-w: calc(210mm - (2 * var(--dos-pad)));
+  --dos-inner-h: calc(297mm - (2 * var(--dos-pad)));
+  --dos-cell-w: calc(var(--dos-inner-w) / var(--dos-cols));
+  --dos-cell-h: calc(var(--dos-inner-h) / var(--dos-rows));
+  --dos-cell: min(var(--dos-cell-w), var(--dos-cell-h));
   width: 210mm;
   height: 297mm;
   background: #0000aa;
   position: relative;
   overflow: hidden;
   margin: 0 auto 10px;
-  padding: 2.5mm;
+  padding: var(--dos-pad);
   display: flex;
   flex-direction: column;
+  align-items: center;
+  justify-content: center;
 }
 
 .cv-dos-page .term {
-  flex: 1;
-  min-height: 0;
+  flex: none;
+  width: calc(var(--dos-cols) * var(--dos-cell));
+  height: calc(var(--dos-rows) * var(--dos-cell));
   overflow: hidden;
   font-family: var(--font-jetbrains-mono), 'JetBrains Mono', monospace;
-  font-size: 9pt;
-  line-height: 1.22;
+  font-size: var(--dos-cell);
+  line-height: var(--dos-cell);
+  letter-spacing: 0;
   white-space: pre;
   font-variant-ligatures: none;
   font-feature-settings:
     'liga' 0,
     'calt' 0;
+  tab-size: 1;
+  -webkit-font-smoothing: none;
+  -moz-osx-font-smoothing: grayscale;
+  font-synthesis: none;
 }
 
 .cv-dos-page .r {
-  height: 1.22em;
+  display: block;
+  width: calc(var(--dos-cols) * var(--dos-cell));
+  height: var(--dos-cell);
+  max-height: var(--dos-cell);
+  min-height: var(--dos-cell);
+  line-height: var(--dos-cell);
   white-space: pre;
   overflow: hidden;
 }

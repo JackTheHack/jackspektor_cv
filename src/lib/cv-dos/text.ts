@@ -6,14 +6,38 @@ export function escapeHtml(text: string): string {
     .replace(/"/g, '&quot;');
 }
 
+const EMOJI_REPLACEMENTS: Array<[RegExp, string]> = [
+  [/⚽/g, '*'],
+  [/🌊/g, '~'],
+  [/✈️/g, '>'],
+  [/✈/g, '>'],
+  [/👧/g, '*'],
+  [/🚗/g, '#'],
+  [/🎤/g, '*'],
+  [/🥇/g, '[1]'],
+  [/🏅/g, '[*]'],
+];
+
+export function sanitizeDosText(text: string): string {
+  let out = text.replace(/\uFE0F/g, '');
+  for (const [re, replacement] of EMOJI_REPLACEMENTS) {
+    out = out.replace(re, replacement);
+  }
+  out = out.replace(/\p{Extended_Pictographic}/gu, '');
+  out = out.replace(/\\/g, '');
+  out = out.replace(/\s{2,}/g, ' ');
+  return out.trim();
+}
+
 export function wrap(
   text: string,
   width: number,
   first = '',
   sub?: string,
 ): string[] {
+  const clean = sanitizeDosText(text);
   const subsequent = sub ?? ' '.repeat(first.length);
-  const words = text.split(/\s+/).filter(Boolean);
+  const words = clean.split(/\s+/).filter(Boolean);
   if (words.length === 0) {
     return first ? [first.trimEnd()] : [''];
   }
@@ -49,29 +73,31 @@ export function wrap(
 }
 
 export function stripMarkdownToText(raw: string): string {
-  return raw
-    .replace(/\r\n/g, '\n')
-    .replace(/^---[\s\S]*?---\n?/, '')
-    .replace(/\*\*([^*]+)\*\*/g, '$1')
-    .replace(/\*([^*]+)\*/g, '$1')
-    .replace(/^[-•]\s+/gm, '')
-    .replace(/\\\s*$/gm, '')
-    .replace(/\n+/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
+  return sanitizeDosText(
+    raw
+      .replace(/\r\n/g, '\n')
+      .replace(/^---[\s\S]*?---\n?/, '')
+      .replace(/\*\*([^*]+)\*\*/g, '$1')
+      .replace(/\*([^*]+)\*/g, '$1')
+      .replace(/^[-•]\s+/gm, '')
+      .replace(/\\\s*$/gm, '')
+      .replace(/\n+/g, ' ')
+      .replace(/\s+/g, ' '),
+  );
 }
 
-export function stripHtmlToText(html: string): string {
-  return html
+export function stripHtmlToText(html: string, multiline = false): string {
+  const withBreaks = html
     .replace(/<br\s*\/?>/gi, '\n')
-    .replace(/<\/p>/gi, '\n')
+    .replace(/<\/p>/gi, multiline ? '\n' : ' ')
+    .replace(/<\/li>/gi, multiline ? '\n' : ' ');
+  const text = withBreaks
     .replace(/<[^>]+>/g, '')
     .replace(/&nbsp;/g, ' ')
     .replace(/&amp;/g, '&')
     .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/\s+/g, ' ')
-    .trim();
+    .replace(/&gt;/g, '>');
+  return sanitizeDosText(multiline ? text : text.replace(/\s+/g, ' '));
 }
 
 const MONTHS: Record<string, number> = {
@@ -128,7 +154,7 @@ export function tokens(
   let current = '';
 
   for (const item of items) {
-    const token = `${prefix}${item}`;
+    const token = `${prefix}${sanitizeDosText(item)}`;
     if (token.length > width) {
       if (current) {
         lines.push(current);
@@ -159,6 +185,6 @@ export function tokens(
 export function itemsFromSkillBody(raw: string): string[] {
   return raw
     .split(',')
-    .map((item) => item.trim().replace(/\*+$/, '').trim())
+    .map((item) => sanitizeDosText(item.trim().replace(/\*+$/, '')))
     .filter(Boolean);
 }

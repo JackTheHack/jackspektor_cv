@@ -6,7 +6,7 @@ import {
 } from './content';
 import { Grid, joinV } from './grid';
 import { DosProject } from './parseExperience';
-import { tokens, wrap } from './text';
+import { sanitizeDosText, tokens, wrap } from './text';
 
 export const COLS = 107;
 export const ROWS = 75;
@@ -29,45 +29,80 @@ const FBAR = [
   'Quit',
 ];
 
+export type ExperienceFlowState = {
+  jobIdx: number;
+  projectIdx: number;
+  headerDone: boolean;
+  bulletsDone: boolean;
+  done: boolean;
+};
+
 class Cur {
   g: Grid;
   x: number;
   y: number;
   w: number;
   limit: number;
+  panelX: number;
+  panelW: number;
+  truncated = false;
 
-  constructor(g: Grid, x: number, y: number, w: number, limit: number) {
+  constructor(
+    g: Grid,
+    x: number,
+    y: number,
+    w: number,
+    limit: number,
+    panelX: number,
+    panelW: number,
+  ) {
     this.g = g;
     this.x = x;
     this.y = y;
     this.w = w;
     this.limit = limit;
+    this.panelX = panelX;
+    this.panelW = panelW;
   }
 
-  put(text: string, cls = 'n', dx = 0): void {
-    if (this.y >= this.limit) {
-      return;
+  hasRoom(lines = 1): boolean {
+    return this.y + lines <= this.limit;
+  }
+
+  put(text: string, cls = 'n', dx = 0): boolean {
+    if (!this.hasRoom()) {
+      this.truncated = true;
+      return false;
     }
-    this.g.put(this.x + dx, this.y, text, cls);
+    const clipped = text.slice(0, this.w - dx);
+    this.g.put(this.x + dx, this.y, clipped, cls, clipped.length);
     this.y += 1;
+    return true;
   }
 
-  para(text: string, cls = 'n', first = '', sub?: string): void {
+  para(text: string, cls = 'n', first = '', sub?: string): boolean {
+    let ok = true;
     for (const line of wrap(text, this.w, first, sub)) {
-      this.put(line, cls);
+      if (!this.put(line, cls)) {
+        ok = false;
+        break;
+      }
     }
+    return ok;
   }
 
   gap(n = 1): void {
     this.y += n;
   }
 
-  sep(style: 'd' | 'dd' | 's' = 'd'): void {
-    if (this.y >= this.limit) {
-      return;
+  sep(style: 'd' | 'dd' | 's' = 'd'): boolean {
+    if (!this.hasRoom()) {
+      this.truncated = true;
+      return false;
     }
-    this.g.hsep(this.x - 1, this.y, this.w + 2, style);
+    this.g.hsep(this.panelX + 1, this.y, this.panelW - 2, style);
     this.y += 1;
+    return true;
   }
 }
 
@@ -89,17 +124,20 @@ function fbar(g: Grid, keys: string[]): void {
   const w = Math.floor(g.cols / keys.length);
   keys.forEach((key, i) => {
     const x = i * w;
-    g.put(x, y, String(i + 1), 'fn');
-    g.put(x + 1, y, key.padEnd(w - 1, ' '), 'fl');
+    g.put(x, y, String(i + 1), 'fn', 1);
+    g.put(x + 1, y, key.padEnd(w - 1, ' '), 'fl', w - 1);
   });
 }
 
 function cmd(g: Grid, text: string): void {
   const y = g.rows - 2;
   g.fill(0, y, g.cols, 1, ' ', 'n');
-  g.put(0, y, 'C:\\JACK>', 'g');
-  g.put(8, y, text, 'w');
-  g.put(8 + text.length, y, '█', 'w');
+  g.put(0, y, 'C:\\JACK>', 'g', 8);
+  const clipped = text.slice(0, g.cols - 9);
+  g.put(8, y, clipped, 'w', clipped.length);
+  if (8 + clipped.length < g.cols) {
+    g.put(8 + clipped.length, y, '█', 'w', 1);
+  }
 }
 
 function drawTimeline(c: Cur, jobs: DosCvData['jobs'], startYear = 2010): void {
@@ -109,6 +147,10 @@ function drawTimeline(c: Cur, jobs: DosCvData['jobs'], startYear = 2010): void {
   c.put(`Career timeline  ${startYear} ─────── 2026`, 'c');
   c.gap();
   for (const entry of entries) {
+    if (!c.hasRoom()) {
+      c.truncated = true;
+      return;
+    }
     const row = Array.from({ length: barW }, () => '░');
     const from = Math.floor(((entry.start - startYear) * barW) / span);
     const to = Math.max(
@@ -121,7 +163,7 @@ function drawTimeline(c: Cur, jobs: DosCvData['jobs'], startYear = 2010): void {
     c.put(entry.label, 'n');
     const rowY = c.y - 1;
     row.forEach((ch, i) => {
-      c.g.put(c.x + 9 + i, rowY, ch, ch === '█' ? 'y' : 'g');
+      c.g.put(c.x + 9 + i, rowY, ch, ch === '█' ? 'y' : 'g', 1);
     });
   }
   c.put(
@@ -135,55 +177,237 @@ function renderJobHeader(
   company: string,
   title: string,
   dates: string,
-): void {
-  c.put(`${company} — ${title}   [${dates}]`, 'y');
-  c.gap();
+): boolean {
+  return c.para(`${company} — ${title}   [${dates}]`, 'y');
 }
 
-function renderJobBullets(c: Cur, bullets: string[]): void {
+function renderJobBullets(c: Cur, bullets: string[]): boolean {
   if (bullets.length === 0) {
-    return;
+    return true;
   }
   if (bullets.length === 1) {
-    c.para(`${bullets[0]}.`, 'n', '■ ', '  ');
-    return;
+    return c.para(`${bullets[0]}.`, 'n', '■ ', '  ');
   }
   for (const bullet of bullets) {
-    c.para(bullet, 'n', '■ ', '  ');
+    if (!c.para(bullet, 'n', '■ ', '  ')) {
+      return false;
+    }
   }
+  return true;
 }
 
-function renderProject(c: Cur, project: DosProject): void {
+function renderProject(c: Cur, project: DosProject): boolean {
+  if (!c.hasRoom(3)) {
+    c.truncated = true;
+    return false;
+  }
   c.gap();
-  c.put(`▸ ${project.name}`, 'c');
-  if (project.goal) {
-    c.para(project.goal, 'n');
+  if (!c.put(`▸ ${sanitizeDosText(project.name)}`, 'c')) {
+    return false;
   }
-  if (project.result) {
-    c.para(`→ ${project.result}`, 'cl');
+  if (project.goal && !c.para(project.goal, 'n')) {
+    return false;
   }
-  if (project.tech) {
-    c.para(`[${project.tech}]`, 'g');
+  if (project.result && !c.para(`→ ${project.result}`, 'cl')) {
+    return false;
   }
+  if (project.tech && !c.para(`[${project.tech}]`, 'g')) {
+    return false;
+  }
+  return true;
+}
+
+function renderProjectShort(c: Cur, project: DosProject): boolean {
+  const short = [project.goal, project.result].filter(Boolean).join(' ');
+  if (!short) {
+    return true;
+  }
+  return c.para(short, 'n', '▸ ', '  ');
 }
 
 function drawLeftIdentity(g: Grid, data: DosCvData, startY: number): number {
+  const innerW = LW - 4;
   let y = startY;
-  for (const line of wrap(data.bannerName, LW - 4)) {
-    g.put(2, y, line, 'y');
+  for (const line of wrap(data.bannerName, innerW)) {
+    g.put(2, y, line.padEnd(innerW).slice(0, innerW), 'y', innerW);
     y += 1;
   }
   y += 1;
   for (const row of data.contacts) {
     const line = `${contactKeyLabel(row).padEnd(6)}${row.value}`;
-    g.put(2, y, line.slice(0, LW - 4), 'n');
+    for (const wrapped of wrap(line, innerW)) {
+      g.put(2, y, wrapped.padEnd(innerW).slice(0, innerW), 'n', innerW);
+      y += 1;
+    }
+  }
+  g.put(2, y, '6× Sitecore MVP since 2018'.slice(0, innerW), 'g', innerW);
+  y += 1;
+  for (const line of wrap(data.subtitle, innerW)) {
+    g.put(2, y, line.padEnd(innerW).slice(0, innerW), 'c', innerW);
     y += 1;
   }
-  g.put(2, y, '6× Sitecore MVP since 2018', 'g');
   y += 1;
-  g.put(2, y, data.subtitle.slice(0, LW - 4), 'c');
-  y += 2;
   return y;
+}
+
+function drawRecognitionColumn(
+  g: Grid,
+  data: DosCvData,
+): { leftEndY: number; roomForConnect: boolean } {
+  const left = new Cur(g, 2, PANEL_TOP + 1, LW - 4, CONTENT_LIMIT, 0, LW);
+    for (const ach of data.achievements) {
+      const title = ach.year ? `${ach.title} (${ach.year})` : ach.title;
+      if (!left.put(title, 'y')) {
+        break;
+      }
+      if (ach.lines.length > 0) {
+        if (!left.para(ach.lines.join(' '), 'c', '★ ', '  ')) {
+          break;
+        }
+      }
+      left.gap();
+    }
+  if (left.hasRoom(2)) {
+    left.sep();
+    left.put('Interests', 'c');
+    left.para(data.hobbies);
+  }
+  const connectTop = g.rows - 14;
+  const roomForConnect = left.y + 2 < connectTop;
+  if (roomForConnect) {
+    g.box(3, connectTop, 32, 9, 's', 'db', {
+      title: 'CONNECT',
+      tcls: 'dt',
+      fillcls: 'd',
+    });
+    g.shadow(3, connectTop, 32, 9);
+    g.put(5, connectTop + 2, 'Say hi anytime', 'd');
+    g.put(8, connectTop + 6, '[ OK ]', 'ok');
+    g.put(22, connectTop + 6, '[ Close ]', 'd');
+  }
+  return { leftEndY: left.y, roomForConnect };
+}
+
+function advanceExperience(
+  c: Cur,
+  data: DosCvData,
+  state: ExperienceFlowState,
+): ExperienceFlowState {
+  const next = { ...state };
+
+  while (next.jobIdx < data.jobs.length && c.hasRoom() && !c.truncated) {
+    const job = data.jobs[next.jobIdx];
+    if (!job) {
+      break;
+    }
+
+    if (!next.headerDone) {
+      if (next.jobIdx === 1 && next.projectIdx > 0) {
+        if (!c.put(`${job.company} — ${job.title}   (cont.)`, 'y')) {
+          break;
+        }
+      } else if (!renderJobHeader(c, job.company, job.title, job.dates)) {
+        break;
+      }
+      c.gap();
+      next.headerDone = true;
+      continue;
+    }
+
+    if (!next.bulletsDone) {
+      if (next.jobIdx === 0) {
+        if (!renderJobBullets(c, job.bullets)) {
+          break;
+        }
+      } else if (!c.para(`${job.bullets.join('; ')}.`, 'n', '■ ', '  ')) {
+        break;
+      }
+      next.bulletsDone = true;
+      continue;
+    }
+
+    if (next.projectIdx < job.projects.length) {
+      const project = job.projects[next.projectIdx];
+      const ok =
+        next.jobIdx === 1
+          ? renderProjectShort(c, project)
+          : renderProject(c, project);
+      if (!ok) {
+        break;
+      }
+      next.projectIdx += 1;
+      if (next.jobIdx !== 1) {
+        c.gap();
+      }
+      continue;
+    }
+
+    next.jobIdx += 1;
+    next.projectIdx = 0;
+    next.headerDone = false;
+    next.bulletsDone = false;
+    if (next.jobIdx < data.jobs.length) {
+      if (!c.sep()) {
+        break;
+      }
+    }
+  }
+
+  if (next.jobIdx >= data.jobs.length) {
+    next.done = true;
+  }
+  return next;
+}
+
+function buildPageShell(
+  data: DosCvData,
+  hasLeft: boolean,
+  leftTitle: string,
+  rightTitle: string,
+  cmdText: string,
+): { g: Grid; right: Cur } {
+  const g = new Grid(COLS, ROWS);
+  menu(g, MENU);
+
+  let rightX = 0;
+  let rightW = COLS;
+
+  if (hasLeft) {
+    g.box(0, PANEL_TOP, LW, PANEL_HEIGHT, 'd', 'b', {
+      title: leftTitle,
+      tcls: 'y',
+    });
+    rightX = LW - 1;
+    rightW = COLS - rightX;
+    g.box(rightX, PANEL_TOP, rightW, PANEL_HEIGHT, 'd', 'b', {
+      title: rightTitle,
+      tcls: 'y',
+    });
+    joinV(g, rightX, PANEL_TOP, PANEL_HEIGHT);
+  } else {
+    g.box(0, PANEL_TOP, COLS, PANEL_HEIGHT, 'd', 'b', {
+      title: rightTitle,
+      tcls: 'y',
+    });
+  }
+
+  const contentX = hasLeft ? rightX + 2 : 2;
+  const contentW = rightW - 4;
+  const panelX = hasLeft ? rightX : 0;
+  const right = new Cur(
+    g,
+    contentX,
+    PANEL_TOP + 1,
+    contentW,
+    CONTENT_LIMIT,
+    panelX,
+    hasLeft ? rightW : COLS,
+  );
+
+  cmd(g, cmdText);
+  fbar(g, FBAR);
+
+  return { g, right };
 }
 
 function buildPage1(data: DosCvData): string {
@@ -194,16 +418,16 @@ function buildPage1(data: DosCvData): string {
     title: 'PROFILE',
     tcls: 'y',
   });
-  const rx = LW - 1;
-  const rw = COLS - rx;
-  g.box(rx, PANEL_TOP, rw, PANEL_HEIGHT, 'd', 'b', {
+  const rightX = LW - 1;
+  const rightW = COLS - rightX;
+  g.box(rightX, PANEL_TOP, rightW, PANEL_HEIGHT, 'd', 'b', {
     title: 'EXPERIENCE',
     tcls: 'y',
   });
-  joinV(g, rx, PANEL_TOP, PANEL_HEIGHT);
+  joinV(g, rightX, PANEL_TOP, PANEL_HEIGHT);
 
   const leftStartY = drawLeftIdentity(g, data, PANEL_TOP + 1);
-  const left = new Cur(g, 2, leftStartY, LW - 4, CONTENT_LIMIT);
+  const left = new Cur(g, 2, leftStartY, LW - 4, CONTENT_LIMIT, 0, LW);
 
   left.put('Summary', 'c');
   left.para(data.summary);
@@ -221,12 +445,26 @@ function buildPage1(data: DosCvData): string {
   left.sep();
   drawTimeline(left, data.jobs);
 
-  const right = new Cur(g, rx + 2, PANEL_TOP + 1, rw - 4, CONTENT_LIMIT);
-  right.put(' Role'.padEnd(26) + 'Company'.padEnd(16) + 'Dates', 'g');
+  const right = new Cur(
+    g,
+    rightX + 2,
+    PANEL_TOP + 1,
+    rightW - 4,
+    CONTENT_LIMIT,
+    rightX,
+    rightW,
+  );
+  right.put(
+    (' Role'.padEnd(26) + 'Company'.padEnd(16) + 'Dates').slice(0, right.w),
+    'g',
+  );
   data.jobs.forEach((job, index) => {
-    const line =
-      ` ${job.title}`.padEnd(26) + job.company.padEnd(16) + job.dates;
-    g.put(right.x, right.y, line.slice(0, right.w), index === 0 ? 'sel' : 'n');
+    const line = (
+      ` ${job.title}`.padEnd(26) +
+      job.company.padEnd(16) +
+      job.dates
+    ).slice(0, right.w);
+    g.put(right.x, right.y, line, index === 0 ? 'sel' : 'n', line.length);
     right.y += 1;
   });
   right.gap();
@@ -248,8 +486,7 @@ function buildPage1(data: DosCvData): string {
     renderJobHeader(right, job1.company, job1.title, job1.dates);
     right.para(`${job1.bullets.join('; ')}.`, 'n', '■ ', '  ');
     for (const project of job1.projects.slice(0, 2)) {
-      const short = [project.goal, project.result].filter(Boolean).join(' ');
-      right.para(short, 'n', '▸ ', '  ');
+      renderProjectShort(right, project);
     }
   }
 
@@ -258,107 +495,79 @@ function buildPage1(data: DosCvData): string {
   return g.html();
 }
 
-function buildPage2(data: DosCvData, hasLeftColumn: boolean): string {
-  const g = new Grid(COLS, ROWS);
-  menu(g, MENU);
-
-  const rightX = hasLeftColumn ? LW - 1 : 0;
-  const rightW = hasLeftColumn ? COLS - (LW - 1) : COLS;
-
-  if (hasLeftColumn) {
-    g.box(0, PANEL_TOP, LW, PANEL_HEIGHT, 'd', 'b', {
-      title: 'RECOGNITION',
-      tcls: 'y',
-    });
-    g.box(rightX, PANEL_TOP, rightW, PANEL_HEIGHT, 'd', 'b', {
-      title: 'EXPERIENCE (cont.)',
-      tcls: 'y',
-    });
-    joinV(g, LW - 1, PANEL_TOP, PANEL_HEIGHT);
-
-    const left = new Cur(g, 2, PANEL_TOP + 1, LW - 4, CONTENT_LIMIT);
-    for (const ach of data.achievements) {
-      const title = ach.year ? `${ach.title} (${ach.year})` : ach.title;
-      left.put(title, 'y');
-      left.para(`${ach.organization}.`);
-      for (const line of ach.lines) {
-        left.para(line, 'c', '★ ', '  ');
-      }
-      left.gap();
-    }
-    left.sep();
-    left.put('Interests', 'c');
-    left.para(data.hobbies);
-
-    const dy = g.rows - 14;
-    g.box(3, dy, 32, 9, 's', 'db', {
-      title: 'CONNECT',
-      tcls: 'dt',
-      fillcls: 'd',
-    });
-    g.shadow(3, dy, 32, 9);
-    g.put(5, dy + 2, 'Get in touch:', 'd');
-    if (data.contacts.find((c) => c.key === 'Email')) {
-      g.put(
-        5,
-        dy + 3,
-        data.contacts.find((c) => c.key === 'Email')!.value,
-        'd',
-      );
-    }
-    if (data.contacts.find((c) => c.key === 'Website')) {
-      g.put(
-        5,
-        dy + 4,
-        data.contacts.find((c) => c.key === 'Website')!.value,
-        'd',
-      );
-    }
-    g.put(8, dy + 6, '[ Contact ]', 'ok');
-    g.put(22, dy + 6, '[ Close ]', 'd');
-  } else {
-    g.box(0, PANEL_TOP, COLS, PANEL_HEIGHT, 'd', 'b', {
-      title: 'EXPERIENCE (cont.)',
-      tcls: 'y',
-    });
-  }
-
-  const right = new Cur(
-    g,
-    hasLeftColumn ? LW + 1 : 2,
-    PANEL_TOP + 1,
-    (hasLeftColumn ? rightW : COLS) - 4,
-    CONTENT_LIMIT,
+function buildPage2(data: DosCvData): {
+  html: string;
+  state: ExperienceFlowState;
+} {
+  const hasLeft =
+    data.achievements.length > 0 || data.hobbies.trim().length > 0;
+  const { g, right } = buildPageShell(
+    data,
+    hasLeft,
+    'RECOGNITION',
+    'EXPERIENCE (cont.)',
+    'dir /w',
   );
 
-  const job1 = data.jobs[1];
-  if (job1) {
-    right.put(`${job1.company} — ${job1.title}   (cont.)`, 'y');
-    for (const project of job1.projects.slice(2)) {
-      const short = [project.goal, project.result].filter(Boolean).join(' ');
-      right.para(short, 'n', '▸ ', '  ');
-    }
-    right.gap();
-    right.sep();
+  if (hasLeft) {
+    drawRecognitionColumn(g, data);
   }
 
-  for (let k = 2; k < data.jobs.length; k++) {
-    const job = data.jobs[k];
-    renderJobHeader(right, job.company, job.title, job.dates);
-    right.para(`${job.bullets.join('; ')}.`, 'n', '■ ', '  ');
-    for (const project of job.projects) {
-      renderProject(right, project);
-      right.gap();
-    }
-    right.gap();
-    if (k < data.jobs.length - 1) {
-      right.sep();
+  let state: ExperienceFlowState = {
+    jobIdx: 1,
+    projectIdx: 2,
+    headerDone: false,
+    bulletsDone: true,
+    done: false,
+  };
+
+  while (!state.done && right.hasRoom() && !right.truncated) {
+    const beforeIdx = state.jobIdx;
+    const beforeProj = state.projectIdx;
+    state = advanceExperience(right, data, state);
+    if (
+      state.jobIdx === beforeIdx &&
+      state.projectIdx === beforeProj &&
+      right.truncated
+    ) {
+      break;
     }
   }
 
-  cmd(g, 'dir /w');
-  fbar(g, FBAR);
-  return g.html();
+  return { html: g.html(), state };
+}
+
+function buildExperienceContinuationPage(
+  data: DosCvData,
+  state: ExperienceFlowState,
+): { html: string; state: ExperienceFlowState } {
+  const { g, right } = buildPageShell(
+    data,
+    false,
+    '',
+    'EXPERIENCE (cont.)',
+    'dir /w',
+  );
+
+  let next = { ...state };
+  if (next.jobIdx === 1 && next.projectIdx > 0) {
+    next.headerDone = false;
+  }
+
+  while (!next.done && right.hasRoom() && !right.truncated) {
+    const beforeIdx = next.jobIdx;
+    const beforeProj = next.projectIdx;
+    next = advanceExperience(right, data, next);
+    if (
+      next.jobIdx === beforeIdx &&
+      next.projectIdx === beforeProj &&
+      right.truncated
+    ) {
+      break;
+    }
+  }
+
+  return { html: g.html(), state: next };
 }
 
 export function buildDosCvPages(): {
@@ -366,11 +575,28 @@ export function buildDosCvPages(): {
   hasLeftOnPage2: boolean;
 } {
   const data = loadDosCvData();
+  const pages: string[] = [buildPage1(data)];
+
   const hasLeftOnPage2 =
     data.achievements.length > 0 || data.hobbies.trim().length > 0;
 
-  return {
-    pageHtml: [buildPage1(data), buildPage2(data, hasLeftOnPage2)],
-    hasLeftOnPage2,
-  };
+  let { html: page2, state } = buildPage2(data);
+  pages.push(page2);
+
+  let guard = 0;
+  while (!state.done && guard < 5) {
+    const result = buildExperienceContinuationPage(data, state);
+    pages.push(result.html);
+    if (
+      result.state.jobIdx === state.jobIdx &&
+      result.state.projectIdx === state.projectIdx &&
+      result.state.headerDone === state.headerDone
+    ) {
+      break;
+    }
+    state = result.state;
+    guard += 1;
+  }
+
+  return { pageHtml: pages, hasLeftOnPage2 };
 }

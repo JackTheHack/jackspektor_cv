@@ -15,13 +15,12 @@ export class Grid {
     );
   }
 
-  put(x: number, y: number, text: string, cls = 'n', clip?: number): void {
-    for (let i = 0; i < text.length; i++) {
+  put(x: number, y: number, text: string, cls = 'n', maxLen?: number): void {
+    const limit = maxLen ?? text.length;
+    for (let i = 0; i < text.length && i < limit; i++) {
       const xx = x + i;
       if (xx >= 0 && xx < this.cols && y >= 0 && y < this.rows) {
-        if (clip === undefined || xx < clip) {
-          this.c[y][xx] = [text[i], cls];
-        }
+        this.c[y][xx] = [text[i], cls];
       }
     }
   }
@@ -105,20 +104,24 @@ export class Grid {
     }
 
     if (fillit) {
-      this.fill(x + 1, y + 1, w - 2, h - 2, ' ', fillcls ?? cls);
+      this.fill(x + 1, y + 1, w - 2, h - 2, ' ', fillcls ?? 'n');
     }
-    this.put(x, y, tl + hz.repeat(w - 2) + tr, cls);
+
+    const topLine = tl + hz.repeat(w - 2) + tr;
+    this.put(x, y, topLine, cls);
     this.put(x, y + h - 1, bl + hz.repeat(w - 2) + br, cls);
     for (let yy = y + 1; yy < y + h - 1; yy++) {
       this.put(x, yy, vt, cls);
       this.put(x + w - 1, yy, vt, cls);
     }
+
     if (title) {
-      const t = `${tl_} ${title} ${tr_}`;
-      const tx = x + Math.floor((w - t.length) / 2);
+      const label = ` ${title} `;
+      const segmentLen = 1 + label.length + 1;
+      const tx = x + Math.max(1, Math.floor((w - segmentLen) / 2));
       this.put(tx, y, tl_, cls);
-      this.put(tx + 1, y, ` ${title} `, tcls ?? cls);
-      this.put(tx + t.length - 1, y, tr_, cls);
+      this.put(tx + 1, y, label, tcls ?? cls, label.length);
+      this.put(tx + 1 + label.length, y, tr_, cls);
     }
   }
 
@@ -131,6 +134,9 @@ export class Grid {
     left?: string,
     right?: string,
   ): void {
+    if (w < 2) {
+      return;
+    }
     let l: string;
     let r: string;
     let m: string;
@@ -141,16 +147,23 @@ export class Grid {
     } else {
       [l, r, m] = ['├', '┤', '─'];
     }
-    this.put(x, y, (left ?? l) + m.repeat(w - 2) + (right ?? r), cls);
+    this.put(x, y, (left ?? l) + m.repeat(w - 2) + (right ?? r), cls, w);
   }
 
   html(): string {
     const out: string[] = [];
     for (const row of this.c) {
+      const padded: Cell[] = row.map((cell) => cell);
+      if (padded.length < this.cols) {
+        const fill = padded.at(-1)?.[1] ?? 'n';
+        while (padded.length < this.cols) {
+          padded.push([' ', fill]);
+        }
+      }
       const segs: Array<[string, string]> = [];
       let cur: string | null = null;
       let buf = '';
-      for (const [ch, cl] of row) {
+      for (const [ch, cl] of padded.slice(0, this.cols)) {
         if (cl !== cur) {
           if (buf) {
             segs.push([cur ?? 'n', buf]);
@@ -185,7 +198,8 @@ export function joinV(
   g.put(x, y, '╦', cls);
   g.put(x, y + h - 1, '╩', cls);
   for (let yy = y + 1; yy < y + h - 1; yy++) {
-    if (g.c[yy][x][0] === '║' || g.c[yy][x][0] === '│') {
+    const ch = g.c[yy][x][0];
+    if (ch === '║' || ch === '│' || ch === ' ') {
       g.put(x, yy, '║', cls);
     }
   }
