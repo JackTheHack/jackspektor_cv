@@ -59,7 +59,7 @@ function CaseStudyBlock({
           <Image
             key={`image${index}`}
             src={image}
-            alt={`Case study image ${index}`}
+            alt={`${caseStudy.organization} app design screenshot ${index + 1}`}
             width={300}
             height={200}
             className="rounded-lg"
