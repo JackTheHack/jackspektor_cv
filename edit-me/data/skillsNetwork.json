@@ -1,0 +1,308 @@
+{
+  "categories": {
+    "FE": "Frontend",
+    "BE": "Backend",
+    "AI": "AI",
+    "CMS": "CMS & search",
+    "Mobile": "Mobile",
+    "DevOps": "DevOps & cloud",
+    "Data": "Data & ORM",
+    "Other": "Other"
+  },
+  "skills": [
+    {
+      "id": "sitecore",
+      "label": "Sitecore",
+      "category": "CMS",
+      "confidence": "advanced",
+      "related": ["csharp", "docker", "algolia"]
+    },
+    {
+      "id": "csharp",
+      "label": "C# / .NET",
+      "category": "BE",
+      "confidence": "advanced",
+      "related": ["sitecore", "aspnet-mvc", "entity-framework", "signalr"]
+    },
+    {
+      "id": "mssql",
+      "label": "MSSQL",
+      "category": "Data",
+      "confidence": "advanced",
+      "related": ["csharp", "entity-framework"]
+    },
+    {
+      "id": "aspnet-mvc",
+      "label": "ASP.NET MVC",
+      "category": "BE",
+      "confidence": "advanced",
+      "related": ["csharp", "javascript"]
+    },
+    {
+      "id": "signalr",
+      "label": "WCF / SignalR",
+      "category": "BE",
+      "confidence": "advanced",
+      "related": ["csharp", "aspnet-mvc"]
+    },
+    {
+      "id": "tdd",
+      "label": "MSTest / NUnit",
+      "category": "BE",
+      "confidence": "advanced",
+      "related": ["csharp", "moq"]
+    },
+    {
+      "id": "entity-framework",
+      "label": "Entity Framework",
+      "category": "Data",
+      "confidence": "advanced",
+      "related": ["csharp", "mssql", "nhibernate"]
+    },
+    {
+      "id": "nhibernate",
+      "label": "NHibernate",
+      "category": "Data",
+      "confidence": "advanced",
+      "related": ["csharp", "entity-framework"]
+    },
+    {
+      "id": "git",
+      "label": "Git",
+      "category": "DevOps",
+      "confidence": "advanced",
+      "related": ["cicd", "docker"]
+    },
+    {
+      "id": "cicd",
+      "label": "CI/CD",
+      "category": "DevOps",
+      "confidence": "advanced",
+      "related": ["git", "docker", "kubernetes"]
+    },
+    {
+      "id": "powershell",
+      "label": "PowerShell",
+      "category": "DevOps",
+      "confidence": "advanced",
+      "related": ["cicd", "docker"]
+    },
+    {
+      "id": "html-css",
+      "label": "HTML / CSS",
+      "category": "FE",
+      "confidence": "advanced",
+      "related": ["javascript", "jquery"]
+    },
+    {
+      "id": "docker",
+      "label": "Docker",
+      "category": "DevOps",
+      "confidence": "advanced",
+      "related": ["kubernetes", "cicd", "sitecore"]
+    },
+    {
+      "id": "kubernetes",
+      "label": "Kubernetes",
+      "category": "DevOps",
+      "confidence": "advanced",
+      "related": ["docker", "cicd"]
+    },
+    {
+      "id": "jquery",
+      "label": "jQuery",
+      "category": "FE",
+      "confidence": "advanced",
+      "related": ["javascript", "html-css"]
+    },
+    {
+      "id": "ioc",
+      "label": "Unity / NInject",
+      "category": "BE",
+      "confidence": "advanced",
+      "related": ["csharp"]
+    },
+    {
+      "id": "moq",
+      "label": "Moq",
+      "category": "BE",
+      "confidence": "advanced",
+      "related": ["tdd", "csharp"]
+    },
+    {
+      "id": "algolia",
+      "label": "Algolia",
+      "category": "CMS",
+      "confidence": "advanced",
+      "related": ["sitecore", "rag"]
+    },
+    {
+      "id": "coveo",
+      "label": "Coveo",
+      "category": "CMS",
+      "confidence": "advanced",
+      "related": ["sitecore", "algolia"]
+    },
+    {
+      "id": "solr",
+      "label": "Solr",
+      "category": "CMS",
+      "confidence": "advanced",
+      "related": ["sitecore", "algolia"]
+    },
+    {
+      "id": "typescript",
+      "label": "TypeScript",
+      "category": "FE",
+      "confidence": "confident",
+      "related": ["javascript", "react", "nextjs", "nodejs"]
+    },
+    {
+      "id": "javascript",
+      "label": "JavaScript",
+      "category": "FE",
+      "confidence": "confident",
+      "related": ["typescript", "react", "nodejs", "html-css"]
+    },
+    {
+      "id": "nodejs",
+      "label": "Node.js",
+      "category": "BE",
+      "confidence": "confident",
+      "related": ["typescript", "nextjs", "graphql"]
+    },
+    {
+      "id": "nextjs",
+      "label": "Next.js",
+      "category": "FE",
+      "confidence": "confident",
+      "related": ["react", "typescript", "nodejs"]
+    },
+    {
+      "id": "react",
+      "label": "React",
+      "category": "FE",
+      "confidence": "confident",
+      "related": ["nextjs", "typescript", "react-native", "graphql"]
+    },
+    {
+      "id": "react-native",
+      "label": "React Native",
+      "category": "Mobile",
+      "confidence": "confident",
+      "related": ["react", "typescript", "flutter"]
+    },
+    {
+      "id": "flutter",
+      "label": "Flutter",
+      "category": "Mobile",
+      "confidence": "confident",
+      "related": ["dart", "react-native"]
+    },
+    {
+      "id": "dart",
+      "label": "Dart",
+      "category": "Mobile",
+      "confidence": "confident",
+      "related": ["flutter"]
+    },
+    {
+      "id": "graphql",
+      "label": "GraphQL",
+      "category": "BE",
+      "confidence": "confident",
+      "related": ["react", "apollo", "nodejs"]
+    },
+    {
+      "id": "apollo",
+      "label": "Apollo Client",
+      "category": "FE",
+      "confidence": "confident",
+      "related": ["graphql", "react"]
+    },
+    {
+      "id": "mysql-mongo",
+      "label": "MySQL / MongoDB",
+      "category": "Data",
+      "confidence": "confident",
+      "related": ["prisma", "nodejs"]
+    },
+    {
+      "id": "prisma",
+      "label": "Prisma",
+      "category": "Data",
+      "confidence": "confident",
+      "related": ["mysql-mongo", "typescript", "nextjs"]
+    },
+    {
+      "id": "umbraco",
+      "label": "Umbraco",
+      "category": "CMS",
+      "confidence": "confident",
+      "related": ["csharp", "sitecore"]
+    },
+    {
+      "id": "strapi",
+      "label": "Strapi",
+      "category": "CMS",
+      "confidence": "confident",
+      "related": ["nodejs", "nextjs"]
+    },
+    {
+      "id": "wordpress",
+      "label": "WordPress",
+      "category": "CMS",
+      "confidence": "confident",
+      "related": ["php", "javascript"]
+    },
+    {
+      "id": "php",
+      "label": "PHP",
+      "category": "BE",
+      "confidence": "confident",
+      "related": ["wordpress"]
+    },
+    {
+      "id": "llm",
+      "label": "LLM",
+      "category": "AI",
+      "confidence": "confident",
+      "related": ["rag", "mcp", "voice-ai", "langfuse", "ai-evals"]
+    },
+    {
+      "id": "voice-ai",
+      "label": "Voice AI (LiveKit)",
+      "category": "AI",
+      "confidence": "confident",
+      "related": ["llm", "rag", "typescript", "flutter"]
+    },
+    {
+      "id": "rag",
+      "label": "RAG",
+      "category": "AI",
+      "confidence": "confident",
+      "related": ["llm", "algolia", "mcp"]
+    },
+    {
+      "id": "mcp",
+      "label": "MCP",
+      "category": "AI",
+      "confidence": "confident",
+      "related": ["llm", "rag"]
+    },
+    {
+      "id": "langfuse",
+      "label": "Langfuse",
+      "category": "AI",
+      "confidence": "confident",
+      "related": ["llm", "ai-evals"]
+    },
+    {
+      "id": "ai-evals",
+      "label": "AI Evaluation",
+      "category": "AI",
+      "confidence": "confident",
+      "related": ["llm", "langfuse"]
+    }
+  ]
+}

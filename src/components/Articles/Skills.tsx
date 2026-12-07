@@ -1,12 +1,17 @@
-import { allSkills } from '@content';
+import { buildSkillGraph } from '@/lib/skillsNetwork/buildGraph';
 import { CheckIcon } from '@heroicons/react/24/solid';
 import React from 'react';
-import { Heading } from '../Heading/Heading';
-import Prose from '../Prose/Prose';
 import { SectionHeading } from '../SectionHeading/SectionHeading';
-import { StarRating } from '../StarRating/StarRating';
+import { SkillsGraph } from './SkillsGraph';
+import { SkillsLegend } from './SkillsLegend';
+
+const graph = buildSkillGraph();
 
 const Skills: React.FC = () => {
+  const sortedLabels = [...graph.nodes]
+    .map((n) => n.label)
+    .sort((a, b) => a.localeCompare(b));
+
   return (
     <article>
       <SectionHeading
@@ -15,21 +20,32 @@ const Skills: React.FC = () => {
         text="Skills &amp; Expertise"
       />
 
-      <div className="mt-2 grid grid-flow-row gap-6 lg:grid-flow-col">
-        {allSkills.map((skill, skillIndex) => (
-          <div key={skill._id}>
-            <Heading level={4}>
-              <div className="flex items-center gap-2">
-                <StarRating
-                  stars={(allSkills.length - skillIndex + 1) as 1 | 2 | 3}
-                />
-                {skill.title}
-              </div>
-            </Heading>
+      <SkillsGraph graph={graph} />
+      <SkillsLegend categoryLabels={graph.categories} />
 
-            <Prose className="text-neutral-11" html={skill.body.html} />
-          </div>
+      <ul className="sr-only">
+        {sortedLabels.map((label) => (
+          <li key={label}>{label}</li>
         ))}
+      </ul>
+
+      <div className="mt-4 hidden text-sm text-neutral-11 print:block">
+        <p>
+          <span className="font-semibold text-neutral-12">Advanced: </span>
+          {graph.nodes
+            .filter((n) => n.confidence === 'advanced')
+            .map((n) => n.label)
+            .sort((a, b) => a.localeCompare(b))
+            .join(', ')}
+        </p>
+        <p className="mt-2">
+          <span className="font-semibold text-neutral-12">Confident: </span>
+          {graph.nodes
+            .filter((n) => n.confidence === 'confident')
+            .map((n) => n.label)
+            .sort((a, b) => a.localeCompare(b))
+            .join(', ')}
+        </p>
       </div>
     </article>
   );
