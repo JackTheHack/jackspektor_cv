@@ -4,26 +4,6 @@ organization: Mieland Manuka
 url: https://www.mielandmanuka.com
 keywords: NextJS, Wordpress, WPGraphQL, WooCommerce, Stripe
 slug: mieland
-images:
-  - /images/case-studies/mieland/home.webp
-  - /images/case-studies/mieland/shop.webp
-  - /images/case-studies/mieland/product-mgo515.webp
-  - /images/case-studies/mieland/honey-guide.webp
-  - /images/case-studies/mieland/honey-guide-article.webp
-  - /images/case-studies/mieland/contact.webp
-  - /images/case-studies/mieland/quiz.webp
-  - /images/case-studies/mieland/trace.webp
-  - /images/case-studies/mieland/our-story.webp
-imageAlts:
-  - Mieland Manuka — home page
-  - Mieland Manuka — shop product grid
-  - Mieland Manuka — MGO 515+ product detail page
-  - Mieland Manuka — Honey Guide blog index
-  - Mieland Manuka — Honey Guide article page
-  - Mieland Manuka — contact page
-  - Mieland Manuka — Manuka honey wellness quiz
-  - Mieland Manuka — batch traceability lookup
-  - Mieland Manuka — our story page
 ---
 
 Mieland Manuka is a modern e-commerce platform for a New Zealand Manuka honey brand, designed to deliver a seamless online shopping experience. The site features a diverse range of lab-tested honey products, educates visitors on wellness benefits, and ensures an easy purchasing process. The primary aim was to develop a visually appealing and user-friendly platform that embodies the brand's natural and organic values, utilizing a robust technical stack for optimal performance.\
